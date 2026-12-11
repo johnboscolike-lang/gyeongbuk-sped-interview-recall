@@ -155,7 +155,7 @@ details.scope { padding: 12px 16px; margin: 18px 0 0; }
 .q.big { font-size: 23px; }
 .q.uq { font-size: 20px; }
 .blank { display: inline; font: inherit; border: 0; border-bottom: 2px solid var(--ink); background: none; padding: 0 6px; margin: 0 1px; color: transparent; border-radius: 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-button.blank { cursor: pointer; }
+button.blank { cursor: pointer; max-width: 100%; white-space: normal; text-align: left; vertical-align: baseline; }
 .blank.on { color: var(--key); border-bottom-color: var(--key); font-weight: 700; }
 .blank.hintb { color: var(--muted); }
 .hint { font-size: 14.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px !important; }
