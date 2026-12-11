@@ -83,7 +83,10 @@ test("이해 자동암기는 채점 기록을 남기지 않는다", async () => 
 test("회독 화면: 목차의 주제를 누르면 주제 시트, 거기서 주제 자동 재생", async () => {
   const a = await boot();
   a.run("go('lib')"); await a.sleep(30);
-  assert.strictEqual(a.d.querySelectorAll(".axis").length, 4);
+  const axes = [...a.d.querySelectorAll(".axis")];
+  assert.strictEqual(axes.length, 4);
+  assert.match(axes[0].textContent, /경북 시책/);
+  assert.ok(axes[3].matches("details.opt") && /선택 · 답변의 뼈대/.test(axes[3].textContent));
   await a.click('.topic[data-t="답변 틀"]');
   assert.match(a.T(".sheet-h"), /답변 틀/);
   await a.click("#tsAuto");
@@ -97,7 +100,6 @@ test("서브노트: 영역 고르기, 찾기, 키워드 가리기", async () => 
   const a = await boot();
   a.run("go('notes')"); await a.sleep(30);
   assert.ok(a.d.querySelectorAll(".nt").length >= 5);
-  await a.click('[data-nd="policy"]');
   assert.match(a.T("#nbody"), /나의 꿈/);
   assert.match(a.T("#nbody"), /만들어 말하지 말 것/);
   await a.click("#nHide");
@@ -199,16 +201,67 @@ test("실전 세트: 15분이 지나면 종료음과 함께 끊기고 완주하�
 });
 
 test("찾기와 기록 화면, 저장된 기록 이어 가기", async () => {
-  const a = await boot({ storage: { c: { f04: { ivl: 8, ease: 2.5, reps: 3, due: Date.now() + 5 * 864e5, lg: 3 }, zzz: { ivl: 1 } }, log: {}, star: { p01: 1 }, att: {}, sets: [], set: { newPerDay: 10 } } });
+  const a = await boot({ storage: { c: { p01: { ivl: 8, ease: 2.5, reps: 3, due: Date.now() + 5 * 864e5, lg: 3 }, zzz: { ivl: 1 } }, log: {}, star: { p01: 1 }, att: {}, sets: [], set: { newPerDay: 10 } } });
   assert.match(a.T(".today"), /10장/);
-  assert.strictEqual(a.run("statusOf('f04')"), "passed");
+  assert.strictEqual(a.run("statusOf('p01')"), "passed");
   assert.strictEqual(a.run("'zzz' in S.c"), false);
   await a.click("#gsearch");
   a.run("$('gq').value='꿈담채';$('gq').oninput()"); await a.sleep(20);
   assert.match(a.T("#gres"), /키워드 카드/);
   assert.match(a.T("#gres"), /면접 문항/);
   a.run("closeSheet(true);go('log')"); await a.sleep(30);
-  assert.match(a.T(".stats"), /1\/120/);
+  assert.match(a.T(".stats"), /1\/88/);
   assert.deepStrictEqual(a.errors, []);
+  a.close();
+});
+
+test("답변의 뼈대는 선택 영역: 맨 뒤에 있고 오늘 카드·회독·바로 재생에 나오지 않으며, 켜면 함께 나온다", async () => {
+  const a = await boot();
+  assert.strictEqual(a.run("DECK_KEYS.join(',')"), "policy,six,terms,frame");
+  assert.strictEqual(a.run("mainCards().length"), 88);
+  await a.click("#go");
+  assert.strictEqual(a.run("sess.q.some(id=>BY[id].deck==='frame')"), false);
+  assert.strictEqual(a.run("BY[sess.q[0]].deck"), "policy");
+  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 16);
+  assert.strictEqual(a.run("scopeIds({deck:'frame',all:true}).length"), 32);
+  assert.strictEqual(a.run("apSets().find(x=>x[0]==='all')[2].length"), 88);
+  a.run("go('lib')"); await a.sleep(30);
+  await a.click("#optOn");
+  assert.strictEqual(a.run("mainCards().length"), 120);
+  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 25);
+  assert.deepStrictEqual(a.errors, []);
+  a.close();
+});
+
+test("인풋과 아웃풋이 같은 내용으로 이어진다: 문항 답안 틀 읽기·자동 재생, 주제에서 관련 문항으로", async () => {
+  const a = await boot();
+  a.run("go('iv')"); await a.sleep(30);
+  await a.click("#ivRead");
+  assert.strictEqual(a.run("view"), "notes");
+  assert.strictEqual(a.d.querySelectorAll(".nqs").length, 24);
+  assert.match(a.T("#nbody"), /답변 골격 · 예상질문 페이지/);
+  assert.match(a.T("#nbody"), /답변 뼈대 · 대기실 요약집/);
+  await a.click("[data-qplay]");
+  assert.strictEqual(a.run("ap.free && item(ap.ids[0]).qitem"), true);
+  a.run("apJump(1)"); await a.sleep(20);
+  assert.ok(a.d.querySelector(".ansbox .kw"));
+  a.run("apStop();go('lib')"); await a.sleep(30);
+  await a.click('.topic[data-t="④ 통합교육"]');
+  assert.match(a.T("#tsQs"), /관련 문항 \d+개로 말해 보기/);
+  await a.click("#tsQs");
+  assert.strictEqual(a.run("view"), "iv");
+  assert.ok(a.d.querySelectorAll(".qrow").length >= 2 && a.d.querySelectorAll(".qrow").length < 24);
+  assert.ok(a.d.querySelector('[data-q="c4"]'));
+  a.run("go('home')"); await a.sleep(30);
+  await a.click('[data-rnote="1"]');
+  assert.match(a.T("#nStageX"), /1회독 범위만/);
+  assert.deepStrictEqual(a.errors, []);
+  a.close();
+});
+
+test("모든 키워드 카드 주제에 인풋(이해나 노트)과 아웃풋(문항)이 있다", async () => {
+  const a = await boot();
+  const lonely = a.run("DECK_KEYS.filter(d=>!DECKS[d].optional).flatMap(d=>topicsOf(d).filter(t=>cardsOf(d,t).length&&!relatedQs(d,t).length).map(t=>d+'|'+t)).join(',')");
+  assert.strictEqual(lonely, "");
   a.close();
 });

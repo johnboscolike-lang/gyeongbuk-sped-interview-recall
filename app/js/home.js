@@ -14,7 +14,7 @@ function lastScore(qid) {
 
 function roundsHTML() {
   return `<div class="rounds">${[1, 2, 3].map(r => {
-    const ids = CARDS.filter(c => c.stage === r).map(c => c.id);
+    const ids = mainCards().filter(c => c.stage === r).map(c => c.id);
     const p = prog(ids);
     const qs = QS.filter(q => q.stage === r);
     const tried = qs.filter(q => (S.att[q.id] || []).length).length;
@@ -22,10 +22,13 @@ function roundsHTML() {
       <div class="rdh"><b>${ROUNDS[r].name}</b><span class="muted small">익힘 ${p.passed}/${p.total}</span></div>
       <p class="muted small">${ROUNDS[r].desc}</p>
       ${stackbar(p)}
-      <div class="rdb">
-        <button class="chip" data-rauto="${r}">▶ 자동</button>
-        <button class="chip" data-rstudy="${r}">채점 학습</button>
-        <button class="chip" data-rask="${r}">문항 ${tried}/${qs.length}</button>
+      <div class="rdb"><span class="fl">인풋</span>
+        <button class="chip" data-rauto="${r}">▶ 자동 재생</button>
+        <button class="chip" data-rnote="${r}">읽기</button>
+      </div>
+      <div class="rdb"><span class="fl">아웃풋</span>
+        <button class="chip" data-rstudy="${r}">빈칸 떠올리기</button>
+        <button class="chip" data-rask="${r}">문항 말하기 ${tried}/${qs.length}</button>
       </div>
       <p class="muted small">말해 보기: ${ROUNDS[r].ask}</p>
     </section>`;
@@ -34,10 +37,11 @@ function roundsHTML() {
 function bindRounds() {
   document.querySelectorAll("[data-rauto]").forEach(b => { b.onclick = () => {
     const r = +b.dataset.rauto;
-    startAuto(CARDS.filter(c => c.stage === r).map(c => c.id), ROUNDS[r].name);
+    startAuto(mainCards().filter(c => c.stage === r).map(c => c.id), ROUNDS[r].name);
   }; });
   document.querySelectorAll("[data-rstudy]").forEach(b => { b.onclick = () => startSession({ stage: +b.dataset.rstudy, all: true }, true); });
-  document.querySelectorAll("[data-rask]").forEach(b => { b.onclick = () => { IVF.group = "r" + b.dataset.rask; IVF.card = ""; iv = null; go("iv"); }; });
+  document.querySelectorAll("[data-rnote]").forEach(b => { b.onclick = () => { NV.deck = "policy"; NV.q = ""; NV.stage = +b.dataset.rnote; go("notes"); }; });
+  document.querySelectorAll("[data-rask]").forEach(b => { b.onclick = () => { IVF.group = "r" + b.dataset.rask; IVF.card = ""; IVF.topic = ""; iv = null; go("iv"); }; });
 }
 
 function home() {
@@ -76,12 +80,12 @@ function home() {
 }
 
 function lib() {
-  const all = prog(CARDS.map(c => c.id));
+  const all = prog(mainCards().map(c => c.id));
   $("main").innerHTML = `<h1>회독</h1>
     <p class="muted">키워드 카드는 말로 꺼낼 단어만 채점하고, 이해는 채점 없이 자동암기로 흘려 봐요. 회독마다 그 범위 문제로 말해 봐요.</p>
     <div class="tools4">
       <button class="tool hot" id="tAuto"><b>▶ 자동 재생</b><small>깜빡이처럼 가렸다 보여 주기</small></button>
-      <button class="tool hot" id="tUnd"><b>▶ 이해 자동암기</b><small>채점 없이 듣고 보기 · ${UND.length}개</small></button>
+      <button class="tool hot" id="tUnd"><b>▶ 이해 자동암기</b><small>채점 없이 듣고 보기 · ${mainUnd().length}개</small></button>
       <button class="tool" id="tMap"><b>마인드맵</b><small>영역 → 주제 → 키워드</small></button>
       <button class="tool" id="tNote"><b>서브노트</b><small>주제 골라 읽기 · 진도 무관</small></button>
     </div>
@@ -90,8 +94,12 @@ function lib() {
     <h2>목차 <span class="muted small">키워드 ${all.total}장 · 익힘 ${all.passed}</span></h2>
     ${DECK_KEYS.map(d => {
       const pd = prog(cardsOf(d).map(c => c.id));
-      return `<section class="axis">
-        <div class="axh"><b>${esc(DECKS[d].name)}</b><small class="muted">${esc(DECKS[d].sub)} · ${pd.total}장 · 익힘 ${pd.passed}</small></div>
+      const opt = DECKS[d].optional;
+      return `<${opt ? "details" : "section"} class="axis${opt ? " opt" : ""}">
+        ${opt ? `<summary><b>선택 · ${esc(DECKS[d].name)}</b><small class="muted">${esc(DECKS[d].sub)} · ${pd.total}장 · 익힘 ${pd.passed}</small></summary>
+        <p class="muted small">면접 형식, 답변 틀, 막혔을 때 쓰는 문구예요. ${S.set.withOptional ? "지금은 오늘 카드와 회독에 함께 나와요." : "오늘 카드와 회독에는 넣지 않았어요. 필요할 때 주제를 골라 보세요."}</p>
+        <div class="chips"><button class="chip" id="optOn" aria-pressed="${!!S.set.withOptional}">오늘 카드·회독에도 넣기</button></div>`
+        : `<div class="axh"><b>${esc(DECKS[d].name)}</b><small class="muted">${esc(DECKS[d].sub)} · ${pd.total}장 · 익힘 ${pd.passed}</small></div>`}
         <div class="topics">${topicsOf(d).map(t => {
           const cs = cardsOf(d, t), us = undOf(d, t), pt = prog(cs.map(c => c.id));
           const due = dueIds(cs.map(c => c.id)).length;
@@ -101,15 +109,15 @@ function lib() {
             ${cs.length ? stackbar(pt) : ""}
           </button>`;
         }).join("")}</div>
-      </section>`;
+      </${opt ? "details" : "section"}>`;
     }).join("")}
     <details class="scope">
       <summary>오늘 카드에 넣을 범위 <span class="muted small">${S.set.maxStage === 3 ? "1~3회독" : S.set.maxStage === 2 ? "1~2회독" : "1회독만"}</span></summary>
-      <div class="chips">${[[1, "1회독만"], [2, "1~2회독"], [3, "1~3회독"]].map(([v, t]) => `<button class="chip" data-max="${v}" aria-pressed="${S.set.maxStage === v}">${t} ${CARDS.filter(c => c.stage <= v).length}장</button>`).join("")}</div>
+      <div class="chips">${[[1, "1회독만"], [2, "1~2회독"], [3, "1~3회독"]].map(([v, t]) => `<button class="chip" data-max="${v}" aria-pressed="${S.set.maxStage === v}">${t} ${mainCards().filter(c => c.stage <= v).length}장</button>`).join("")}</div>
       <p class="muted small">‘오늘’의 카드가 이 범위에서만 나와요. 주제나 회독을 직접 고르면 범위와 상관없이 볼 수 있어요.</p>
     </details>`;
   $("tAuto").onclick = () => { ap = null; go("auto"); };
-  $("tUnd").onclick = () => startAuto(UND.map(c => c.id), "이해 자동암기", { free: true });
+  $("tUnd").onclick = () => startAuto(mainUnd().map(c => c.id), "이해 자동암기", { free: true });
   $("tMap").onclick = () => go("map");
   $("tNote").onclick = () => go("notes");
   document.querySelectorAll(".topic").forEach(b => { b.onclick = () => topicSheet(b.dataset.d, b.dataset.t); });
@@ -117,5 +125,9 @@ function lib() {
     S.set.maxStage = +b.dataset.max; save(); lib();
     document.querySelector("details.scope").open = true;
   }; });
+  if ($("optOn")) $("optOn").onclick = () => {
+    S.set.withOptional = !S.set.withOptional; save(); lib();
+    document.querySelector("details.axis.opt").open = true;
+  };
   bindRounds();
 }

@@ -82,13 +82,18 @@ function cardSheet(id) {
     const from = [id, ...ids.filter(x => x !== id)];
     $("shStudy").onclick = () => { closeSheet(true); startSession({ ids: from, all: true }, true); };
     $("shAuto").onclick = () => { closeSheet(true); startAuto(topicPlayIds(c.deck, c.topic), c.topic, { free: true }); };
-    $("shQs").onclick = () => { closeSheet(true); IVF.group = "all"; IVF.card = id; iv = null; go("iv"); };
+    $("shQs").onclick = () => { closeSheet(true); IVF.group = "all"; IVF.card = id; IVF.topic = ""; iv = null; go("iv"); };
     $("shStar").onclick = () => {
       if (S.star[id]) delete S.star[id]; else S.star[id] = 1;
       save(); $("shStar").setAttribute("aria-pressed", !!S.star[id]);
     };
   };
   draw();
+}
+
+/* 그 주제의 키워드 카드가 쓰이는 문항(인풋에서 아웃풋으로 잇기) */
+function relatedQs(deck, topic) {
+  return QS.filter(q => q.cards.some(id => BY[id] && BY[id].deck === deck && BY[id].topic === topic));
 }
 
 /* 주제 자동 재생용: 그 주제의 키워드 카드 다음에 이해 항목 */
@@ -100,6 +105,7 @@ function topicSheet(deck, topic) {
   const cs = cardsOf(deck, topic), us = undOf(deck, topic);
   const p = prog(cs.map(c => c.id));
   const n = NOTES[deck + "|" + topic];
+  const rel = relatedQs(deck, topic).length;
   const s = sheet(`<p class="crumbs">${esc(DECKS[deck].name)}</p>
     <h2 class="sheet-h">${esc(topic)}</h2>
     ${n && n.summary ? `<p class="sum">${esc(n.summary)}</p>` : ""}
@@ -108,13 +114,15 @@ function topicSheet(deck, topic) {
     <div class="sheet-acts">
       ${cs.length ? `<button class="btn primary" id="tsStudy">채점 학습</button>` : ""}
       <button class="btn${cs.length ? "" : " primary"}" id="tsAuto">▶ 자동 재생</button>
-      <button class="btn" id="tsNote">서브노트에서 보기</button>
+      <button class="btn" id="tsNote">서브노트에서 읽기</button>
+      ${rel ? `<button class="btn" id="tsQs">관련 문항 ${rel}개로 말해 보기</button>` : ""}
     </div>
     <ul class="kids">${cs.map(c => `<li><button data-cid="${c.id}"><i class="dot st-${statusOf(c.id)}"></i><span>${cardLine(c, true)}</span></button></li>`).join("")}</ul>
     ${us.length ? `<p class="muted small" style="margin:14px 0 4px">이해 자동암기</p><ul class="kids und">${us.map(u => `<li><span>${esc(u.q)}</span></li>`).join("")}</ul>` : ""}`);
   if ($("tsStudy")) $("tsStudy").onclick = () => { closeSheet(true); startSession({ deck, topic, all: true }, true); };
   $("tsAuto").onclick = () => { closeSheet(true); startAuto(topicPlayIds(deck, topic), topic, { free: true }); };
-  $("tsNote").onclick = () => { closeSheet(true); NV.deck = deck; NV.q = ""; NV.jump = topic; go("notes"); };
+  $("tsNote").onclick = () => { closeSheet(true); NV.deck = deck; NV.q = ""; NV.stage = 0; NV.jump = topic; go("notes"); };
+  if ($("tsQs")) $("tsQs").onclick = () => { closeSheet(true); IVF.group = "all"; IVF.card = ""; IVF.topic = deck + "|" + topic; iv = null; go("iv"); };
   s.querySelectorAll("[data-cid]").forEach(b => { b.onclick = () => cardSheet(b.dataset.cid); });
 }
 

@@ -9,18 +9,20 @@ const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { r
 const DAY = 864e5;
 const MINUTE = 6e4;
 
-/* 목차: 어떻게 말하나(뼈대) → 무엇과 잇나(시책) → 현장에서 어떻게 하나(카드 6장) → 전문성을 보여 주는 말(키워드) */
+/* 목차: 무엇과 잇나(시책) → 현장에서 어떻게 하나(카드 6장) → 전문성을 보여 주는 말(키워드) → [선택] 어떻게 말하나(뼈대)
+   optional 영역은 맨 뒤에 두고, 오늘 카드·회독·바로 재생에 넣지 않는다(설정에서 켜거나 주제를 직접 고르면 볼 수 있다). */
 const DECKS = {
-  frame: { name: "답변의 뼈대", sub: "어떻게 말하나" },
   policy: { name: "경북 시책", sub: "무엇과 잇나" },
   six: { name: "시책 학습카드 6장", sub: "현장에서 어떻게 하나" },
-  terms: { name: "특수교육 키워드", sub: "전문성을 보여 주는 말" }
+  terms: { name: "특수교육 키워드", sub: "전문성을 보여 주는 말" },
+  frame: { name: "답변의 뼈대", sub: "어떻게 말하나", optional: true }
 };
 const DECK_KEYS = Object.keys(DECKS);
+const deckLabel = d => DECKS[d].name + (DECKS[d].optional ? " (선택)" : "");
 
 /* 회독: 핵심 키워드만 → 넓히기 → 세부. 회독마다 그 범위의 문제로 말해 본다. */
 const ROUNDS = {
-  1: { name: "1회독 · 핵심", desc: "답변 틀, 비전과 여섯 갈래 길, 카드 6장의 꼭 말할 단어", ask: "시책 카드 문제 6개를 40~60초로" },
+  1: { name: "1회독 · 핵심", desc: "비전과 여섯 갈래 길, 6대 방향의 특수교육 연결, 카드 6장의 꼭 말할 단어", ask: "시책 카드 문제 6개를 40~60초로" },
   2: { name: "2회독 · 넓히기", desc: "연결 문장, 교사 실천, 용어 예문", ask: "즉답형 12문항을 3분 안팎으로" },
   3: { name: "3회독 · 실전", desc: "세부 사업과 마무리 문장까지", ask: "구상형 6문항과 실전 세트" }
 };
@@ -30,6 +32,7 @@ const STATUS = { passed: "익힘", learning: "배우는 중", shaky: "헷갈림"
 let CARDS = [], BY = {};      // 키워드 카드(채점·간격 반복)
 let UND = [], UBY = {};       // 이해 자동암기(채점 없음)
 let QS = [], QBY = {};        // 면접 문항
+let QPLAY = {};               // 문항을 자동 재생용 항목으로(문항 → 키워드·답변 뼈대)
 let NOTES = {};               // "deck|topic" → 주제 노트
 let TOPICS = {};              // deck → 주제 이름(순서대로)
 let S = null;                 // 저장되는 상태
@@ -43,13 +46,13 @@ const plain = q => q.replace(/[{}]/g, "");
 const kwsOf = t => parts(t).filter(p => p[0] === "{").map(p => p.slice(1, -1));
 /* {키워드}를 강조 글자로 */
 const hl = (t, cls) => parts(t).map(p => p[0] === "{" ? `<b class="${cls || "kw"}">${esc(p.slice(1, -1))}</b>` : esc(p)).join("");
-const item = id => BY[id] || UBY[id];
+const item = id => BY[id] || UBY[id] || QPLAY[id];
 const ymd = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
 /* ---------- 저장 ---------- */
-const DEFAULT_SET = { newPerDay: 20, maxStage: 3, hideSec: 3, showSec: 3, passes: 1, speedUp: false, shuffle: false, tts: false, undLong: true, theme: "auto", haptic: true };
+const DEFAULT_SET = { withOptional: false, newPerDay: 20, maxStage: 3, hideSec: 3, showSec: 3, passes: 1, speedUp: false, shuffle: false, tts: false, undLong: true, theme: "auto", haptic: true };
 function load() {
   const s = { c: {}, log: {}, star: {}, att: {}, sets: [], set: Object.assign({}, DEFAULT_SET) };
   try {
@@ -110,10 +113,15 @@ function grade(id, g) {
 }
 
 /* ---------- 학습 범위 ---------- */
-/* f: {deck, topic, stage(그 회독만), all(회독 범위 무시), star, ids} */
+/* 선택 영역(답변의 뼈대)을 뺀 기본 범위. 설정에서 켜면 모두 */
+const inMain = c => S.set.withOptional || !DECKS[c.deck].optional;
+const mainCards = () => CARDS.filter(inMain);
+const mainUnd = () => UND.filter(inMain);
+/* f: {deck, topic, stage(그 회독만), all(회독 범위 무시), star, ids}. 영역·주제·카드를 직접 고르지 않았으면 선택 영역은 뺀다 */
 function scopeIds(f = {}) {
   const max = f.all ? 3 : S.set.maxStage;
-  return CARDS.filter(c =>
+  const picked = f.deck || f.topic || f.ids || f.star;
+  return CARDS.filter(c => (picked || inMain(c)) &&
     (!f.deck || c.deck === f.deck) && (!f.topic || c.topic === f.topic) &&
     (!f.star || S.star[c.id]) && (!f.ids || f.ids.includes(c.id)) &&
     c.stage <= max && (!f.stage || c.stage === f.stage)

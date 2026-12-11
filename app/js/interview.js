@@ -4,7 +4,7 @@
    채점은 자료 모음 5장의 자체평가표(6항목 × 3점 → 60점 환산)를 그대로 쓴다. 공식 평가표가 아니다. */
 "use strict";
 
-const IVF = { group: "all", card: "" };
+const IVF = { group: "all", card: "", topic: "" };
 let iv = null;
 let ivTimer = null;
 let ivRec = null;
@@ -79,7 +79,9 @@ function framesHTML(q) {
 function ivList() {
   const f = IVF;
   const round = /^r[123]$/.test(f.group) ? +f.group[1] : 0;
-  const list = QS.filter(q => (f.group === "all" || q.group === f.group || q.stage === round) && (!f.card || q.cards.includes(f.card)));
+  const [td, tt] = f.topic ? f.topic.split("|") : [];
+  const inTopic = f.topic ? relatedQs(td, tt) : null;
+  const list = QS.filter(q => (f.group === "all" || q.group === f.group || q.stage === round) && (!f.card || q.cards.includes(f.card)) && (!inTopic || inTopic.includes(q)));
   const last = S.sets.slice(-1)[0];
   $("main").innerHTML = `<h1>면접</h1>
     <p class="muted">예상 문항 ${QS.length}개. 모두 자체 제작이며 실제 기출이나 채점 기준이 아니에요.</p>
@@ -90,11 +92,14 @@ function ivList() {
       <div class="herob"><button class="btn primary" id="setGo">실전 세트 시작</button></div>
     </section>
     <div class="chips">
-      <button class="chip" data-g="all" aria-pressed="${f.group === "all" && !f.card}">전체 ${QS.length}</button>
+      <button class="chip" data-g="all" aria-pressed="${f.group === "all" && !f.card && !f.topic}">전체 ${QS.length}</button>
       ${IV_GROUPS.map(g => `<button class="chip" data-g="${g}" aria-pressed="${f.group === g}">${g} ${QS.filter(q => q.group === g).length}</button>`).join("")}
       ${round ? `<button class="chip" data-g="all" aria-pressed="true">${round}회독 범위 ✕</button>` : ""}
       ${f.card ? `<button class="chip" id="ivCardX" aria-pressed="true">고른 카드가 쓰이는 문항 ✕</button>` : ""}
+      ${f.topic ? `<button class="chip" id="ivTopicX" aria-pressed="true">‘${esc(tt)}’ 관련 문항 ✕</button>` : ""}
     </div>
+    <div class="chips"><span class="fl">인풋</span><button class="chip" id="ivPlay">▶ 이 목록 답안 틀 자동 재생</button><button class="chip" id="ivRead">답안 틀 읽기</button></div>
+    <p class="muted small">아웃풋: 문항을 누르면 시간을 재며 말해 보고, 자료의 답안 틀과 맞춰 봐요.</p>
     <div class="qlist">${list.map(q => {
       const a = (S.att[q.id] || []).slice(-1)[0];
       return `<button class="qrow" data-q="${q.id}">
@@ -104,8 +109,11 @@ function ivList() {
       </button>`;
     }).join("") || `<p class="muted">해당하는 문항이 없어요.</p>`}</div>`;
   $("setGo").onclick = () => ivStart(pickSet(), "set");
-  document.querySelectorAll("[data-g]").forEach(b => { b.onclick = () => { IVF.group = b.dataset.g; IVF.card = ""; ivList(); }; });
+  document.querySelectorAll("[data-g]").forEach(b => { b.onclick = () => { IVF.group = b.dataset.g; IVF.card = ""; IVF.topic = ""; ivList(); }; });
   if ($("ivCardX")) $("ivCardX").onclick = () => { IVF.card = ""; ivList(); };
+  if ($("ivTopicX")) $("ivTopicX").onclick = () => { IVF.topic = ""; ivList(); };
+  $("ivPlay").onclick = () => startAuto(list.map(q => q.id), "예상 문항 답안 틀", { free: true });
+  $("ivRead").onclick = () => { NV.deck = NOTE_QS; NV.q = ""; NV.stage = 0; go("notes"); };
   document.querySelectorAll("[data-q]").forEach(b => { b.onclick = () => ivStart([b.dataset.q], "one"); });
 }
 
@@ -245,7 +253,7 @@ function rubricHTML() {
       <div class="seg" role="group" aria-label="${nm} 점수">${[1, 2, 3].map(v => `<button data-rb="${i}" data-v="${v}" aria-pressed="${iv.rub[i] === v}">${v}</button>`).join("")}</div>
     </div>`).join("")}
     <p class="rbsum" id="rbSum">${full ? `합계 <b>${sum}</b> / 18 → 60점 환산 <b>${to60(sum)}</b>점` : "여섯 항목을 모두 고르면 60점으로 환산해요 (합계 ÷ 18 × 60)"}</p>
-    <p class="muted small">자체평가표는 연습용이에요. 공식 평가표가 아니에요.</p>
+    <p class="muted small">자료의 목표는 면접 환산 54점 이상(60점 만점)이에요. 자체평가표는 연습용이며 공식 평가표가 아니에요.</p>
   </div>`;
 }
 function kwChips(q) {

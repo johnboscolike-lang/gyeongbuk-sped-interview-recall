@@ -1,8 +1,26 @@
 /* log.js — 기록: 오늘·2주 통계, 자주 틀린 카드, 면접 연습 기록, 설정, 백업. */
 "use strict";
 
+/* 자료 모음의 장·절이 앱 어디에 들어갔는지 */
+const SOURCE_MAP = [
+  ["4-2 시책 한 장 요약", "경북 시책 · 키워드와 이해"],
+  ["4-3 · 4-4 특수교육 연결", "경북 시책 · 6대 방향 ↔ 특수교육, 그 밖의 시책"],
+  ["4-5 · 4-6 시책 학습카드 6장", "시책 학습카드 6장 · 키워드와 이해"],
+  ["4-7 키워드 뱅크", "특수교육 키워드 · 예문(키워드)과 정의(이해)"],
+  ["4-1 확인 현황", "경북 시책의 주의와 읽을거리"],
+  ["3-1 ~ 3-3 예상 문항 18개", "면접 · 문항, 답변 골격, 답변 뼈대, 키워드, 특수학급 예시"],
+  ["3-4 시책 카드 예상문제 6개", "면접 · 시책 카드 문제와 답변 예시"],
+  ["5 채점표와 60점 환산", "면접 돌아보기의 자체평가, 감점 로그"],
+  ["1-1 · 1-2 배점과 진행 규칙", "선택 · 답변의 뼈대 › 면접 형식"],
+  ["1-3 시간 배분", "선택 › 시간과 구상, 면접 타이머의 목표 시간"],
+  ["1-4 답변 틀", "선택 › 답변 틀, 시작·마무리 문장"],
+  ["2-1 ~ 2-4 면접 전략", "선택 › 면접 형식, 시간과 구상, 즉답 요령"],
+  ["2-5 · 2-6 함정, 회복 문구, 마지막 5분 카드", "선택 › 즉답 요령, 위기 회복 문구, 답변 틀"],
+  ["6 연습 일정, 시험 일시·장소, 당일 준비물", "넣지 않았어요"]
+];
+
 function log() {
-  const all = prog(CARDS.map(c => c.id));
+  const all = prog(mainCards().map(c => c.id));
   const l = S.log[ymd()] || { n: 0, r: 0, a: 0, iv: 0 };
   const days = [];
   for (let i = 13; i >= 0; i--) {
@@ -40,6 +58,9 @@ function log() {
       <div class="chips">${FRAMED ? "" : `<button class="chip" id="bkOut">기록 파일로 받기</button>`}<label class="chip filebtn">기록 파일 불러오기<input type="file" id="bkIn" accept="application/json,.json" hidden></label><button class="chip danger" id="bkReset">기록 모두 지우기</button></div>
     </div>
     <h2>이 앱에 대하여</h2>
+    <details class="panel"><summary>자료 모음의 어느 부분이 앱 어디에 있나</summary>
+      <table class="times"><thead><tr><th>자료 모음</th><th>앱</th></tr></thead><tbody>${SOURCE_MAP.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table>
+    </details>
     <p class="muted small">「경북 초등특수 2차 면접 자료 모음」에서 면접 내용만 옮겼어요. 일정, 시험 일시·장소, 당일 준비물은 넣지 않았어요. 예상 문항·답변 골격·답변 예시는 모두 자체 제작이며 실제 출제나 채점 기준이 아니에요. 특수교육과의 연결은 공개된 시책에 대한 해석이에요.</p>`;
   document.querySelectorAll("[data-cid]").forEach(b => { b.onclick = () => cardSheet(b.dataset.cid); });
   if ($("weakGo")) $("weakGo").onclick = () => startSession({ ids: weak.map(c => c.id), all: true }, true);

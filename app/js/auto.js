@@ -4,7 +4,7 @@
 
 let ap = null;          // 재생 상태
 let apLock = null;      // 화면 꺼짐 방지
-let apDeck = "frame";   // '주제 골라 자동 재생'에서 고른 영역
+let apDeck = "policy";   // '주제 골라 자동 재생'에서 고른 영역
 
 function speak(t, cb) {
   try {
@@ -40,6 +40,7 @@ function startAuto(ids, label, opt) {
 /* 떠올리는 시간은 '회차마다 1초씩 빠르게'를 켜면 줄어든다. 이해 항목의 정답은 두 배로 보여 줄 수 있다. */
 function apSec(c) {
   if (ap.phase === "hide") return S.set.speedUp ? Math.max(1, S.set.hideSec - ap.pass) : S.set.hideSec;
+  if (c.qitem) return S.set.showSec * 4;
   return S.set.showSec * (c.und && S.set.undLong ? 2 : 1);
 }
 /* 몰라요: 4장 뒤에 한 번 더(카드당 2번까지) */
@@ -54,6 +55,7 @@ function apStop() {
   clearTimeout(ap.tm); stopSpeak(); lockOff();
 }
 function apText(c, phase) {
+  if (c.qitem) return phase === "hide" ? c.q : c.kw.join(", ") + ". " + c.lines.join(" ");
   if (c.und) return phase === "hide" ? c.q : plain(c.a);
   return phase === "hide" ? parts(c.q).map(p => p[0] === "{" ? " 빈칸 " : p).join("") : plain(c.q);
 }
@@ -110,10 +112,11 @@ function apSets() {
   const p = planToday();
   return [
     ["today", "오늘 카드", p.due.concat(p.fresh), false],
-    ["r1", "1회독 핵심", CARDS.filter(c => c.stage === 1).map(c => c.id), false],
-    ["r2", "2회독까지", CARDS.filter(c => c.stage <= 2).map(c => c.id), false],
-    ["all", "키워드 전체", CARDS.map(c => c.id), false],
-    ["und", "이해 자동암기", UND.map(c => c.id), true],
+    ["r1", "1회독 핵심", mainCards().filter(c => c.stage === 1).map(c => c.id), false],
+    ["r2", "2회독까지", mainCards().filter(c => c.stage <= 2).map(c => c.id), false],
+    ["all", "키워드 전체", mainCards().map(c => c.id), false],
+    ["und", "이해 자동암기", mainUnd().map(c => c.id), true],
+    ["qs", "예상 문항 답안 틀", QS.map(q => q.id), true],
     ["miss", "모른다고 한 카드", Object.keys(S.c).filter(id => BY[id] && (S.c[id].miss || S.c[id].lapses)), false],
     ["star", "별표", Object.keys(S.star).filter(id => BY[id]), false]
   ].filter(x => x[2].length);
@@ -128,15 +131,16 @@ function auto() {
   if (ap && !ap.ended) {
     const c = item(ap.ids[ap.i]);
     const sh = ap.phase === "show";
-    const q = c.und ? esc(c.q) : parts(c.q).map(p => p[0] === "{" ? `<span class="blank${sh ? " on" : ""}">${esc(p.slice(1, -1))}</span>` : esc(p)).join("");
+    const q = c.und || c.qitem ? esc(c.q) : parts(c.q).map(p => p[0] === "{" ? `<span class="blank${sh ? " on" : ""}">${esc(p.slice(1, -1))}</span>` : esc(p)).join("");
     const sec = apSec(c);
     m.innerHTML = `<div class="bar"><i style="width:${(ap.i + (sh ? 0.5 : 0)) / ap.ids.length * 100}%"></i></div>
       <div class="meta"><span>${esc(ap.label)}${ap.free ? " · 기록 없이" : ""} · ${ap.i + 1} / ${ap.ids.length}${S.set.passes !== 1 ? ` · ${ap.pass + 1}회차${S.set.passes ? "/" + S.set.passes : ""}` : ""}</span><span>몰라요 ${ap.miss.length}</span></div>
       <article class="card autocard">
-        <p class="crumbs">${esc(DECKS[c.deck].name)} › ${esc(c.topic)}</p>
-        <p class="tagline"><span>${c.und ? "이해" : "키워드"} · ${c.stage}회독</span>${flagTag(c.flag)}</p>
-        <p class="q big${c.und ? " uq" : ""}">${q}</p>
+        <p class="crumbs">${c.qitem ? "예상 문항" : esc(DECKS[c.deck].name)} › ${esc(c.topic)}</p>
+        <p class="tagline"><span>${c.qitem ? esc(c.label) : (c.und ? "이해" : "키워드") + " · " + c.stage + "회독"}</span>${flagTag(c.flag)}</p>
+        <p class="q${c.qitem ? " qq" : " big"}${c.und ? " uq" : ""}">${q}</p>
         ${sh && c.und ? `<div class="ansbox">${hl(c.a)}</div>` : ""}
+        ${sh && c.qitem ? `<div class="ansbox"><p class="kwline">${c.kw.map(k => `<b class="kw">${esc(k)}</b>`).join(" · ")}</p>${c.lines.length > 1 ? `<ul>${c.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p>${esc(c.lines[0] || "")}</p>`}</div>` : ""}
         ${sh && c.note ? `<p class="hint">${esc(c.note)}</p>` : ""}
         <div class="phase${sh ? " sh" : ""}"><i></i></div>
         <p class="plab">${ap.playing ? (sh ? "정답 보는 중" : "떠올리는 중") : "멈춤"} · ${sec}초</p>
@@ -213,7 +217,7 @@ function auto() {
     <h2>바로 재생</h2>
     <div class="tools4">${apSets().map(([k, l, ids]) => `<button class="tool" data-aps="${k}"><b>▶ ${l}</b><small>${ids.length}장 · 약 ${est(ids.length)}분</small></button>`).join("")}</div>
     <h2>주제 골라 재생 <span class="muted small">진도·채점 기록과 상관없이</span></h2>
-    <div class="chips">${DECK_KEYS.map(d => `<button class="chip" data-apd="${d}" aria-pressed="${d === apDeck}">${esc(DECKS[d].name)}</button>`).join("")}</div>
+    <div class="chips">${DECK_KEYS.map(d => `<button class="chip" data-apd="${d}" aria-pressed="${d === apDeck}">${esc(deckLabel(d))}</button>`).join("")}</div>
     <div class="topics">${topicsOf(apDeck).map(t => `<button class="topic" data-apt="${esc(t)}"><span class="tn">▶ ${esc(t)}</span><span class="tc muted small">키워드 ${cardsOf(apDeck, t).length} · 이해 ${undOf(apDeck, t).length}</span></button>`).join("")}
       <button class="topic" data-apt=""><span class="tn">▶ ${esc(DECKS[apDeck].name)} 전체</span><span class="tc muted small">${cardsOf(apDeck).length + undOf(apDeck).length}개</span></button></div>`;
   document.querySelectorAll("[data-aps]").forEach(b => { b.onclick = () => {

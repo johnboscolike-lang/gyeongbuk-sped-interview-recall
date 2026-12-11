@@ -39,6 +39,11 @@ Promise.all(["cards", "understand", "questions", "notes"].map(n => getJSON("data
   UND = und.map((c, i) => Object.assign({ i, und: true }, c));
   UND.forEach(c => { UBY[c.id] = c; });
   QS = qs; QS.forEach(q => { QBY[q.id] = q; });
+  /* 문항도 인풋으로 쓸 수 있게: 가린 동안 문항, 보여 줄 때 키워드와 답변 뼈대(시책 카드 문제는 답변 예시) */
+  QS.forEach(q => {
+    const fr = q.frames[q.frames.length - 1];
+    QPLAY[q.id] = { id: q.id, qitem: true, topic: q.group, label: q.label, stage: q.stage, q: q.prompt, kw: q.kw, lines: fr ? fr.lines : [q.model], flag: "자체 제작", note: "" };
+  });
   notesData.forEach(n => { NOTES[n.deck + "|" + n.topic] = n; (TOPICS[n.deck] = TOPICS[n.deck] || []).push(n.topic); });
   /* 지금은 없는 카드의 옛 기록은 지운다 */
   Object.keys(S.c).forEach(id => { if (!BY[id]) delete S.c[id]; });

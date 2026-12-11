@@ -2,7 +2,7 @@
    노드를 누르면 주제·카드 시트가 열린다. 색 점은 학습 상태. */
 "use strict";
 
-const MM = { deck: "frame", open: {}, filter: "all", init: false };
+const MM = { deck: "policy", open: {}, filter: "all", init: false };
 
 function mmPass(id) {
   const s = statusOf(id), f = MM.filter;
@@ -38,7 +38,7 @@ function mindmap() {
   }).join("");
   $("main").innerHTML = `<h1>마인드맵</h1>
     <p class="muted">영역 → 주제 → 키워드로 펼쳐 봐요. 노드를 누르면 자세히 볼 수 있어요.</p>
-    <div class="chips">${DECK_KEYS.map(x => `<button class="chip" data-unit="${x}" aria-pressed="${x === d}">${esc(DECKS[x].name)}</button>`).join("")}</div>
+    <div class="chips">${DECK_KEYS.map(x => `<button class="chip" data-unit="${x}" aria-pressed="${x === d}">${esc(deckLabel(x))}</button>`).join("")}</div>
     <div class="mmtools">
       <select id="mmf" aria-label="보기 필터">${[["all", "전체"], ["r1", "1회독만"], ["todo", "안 본 것"], ["weak", "다시·헷갈림"], ["star", "별표"]].map(([v, l]) => `<option value="${v}" ${MM.filter === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <button class="chip" id="mmAll">모두 펼치기</button><button class="chip" id="mmNone">모두 접기</button>
