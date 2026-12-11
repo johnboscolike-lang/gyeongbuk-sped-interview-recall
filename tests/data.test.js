@@ -78,3 +78,12 @@ test("일정·개인 정보가 데이터에 들어 있지 않다", () => {
   const all = JSON.stringify([cards, und, qs, notes]);
   for (const w of ["성암초", "펜타힐즈", "수험표", "결혼식", "방학식", "12/1", "1/6", "입실"]) assert.ok(!all.includes(w), "들어 있음: " + w);
 });
+
+test("판 번호: index.html의 ?v= 값이 모두 같고 main.js의 APP_VER와 같다", () => {
+  const APP = path.join(__dirname, "..", "app");
+  const html = fs.readFileSync(path.join(APP, "index.html"), "utf8");
+  const vs = [...html.matchAll(/(?:css|js)\/[\w.-]+\?v=([\w.]+)/g)].map(m => m[1]);
+  assert.equal(vs.length, 11);
+  const ver = fs.readFileSync(path.join(APP, "js", "main.js"), "utf8").match(/const APP_VER = "([\w.]+)"/)[1];
+  assert.deepEqual([...new Set(vs)], [ver]);
+});

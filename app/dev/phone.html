@@ -22,7 +22,7 @@ names.forEach(async (name, idx) => {
   const sc = DEV_SCREENS.find(x => x[0] === name);
   if (!sc) return;
   const fig = document.createElement("figure");
-  fig.innerHTML = `<figcaption>${name}</figcaption><iframe width="${w}" height="${h}" src="../index.html" title="${name}"></iframe>`;
+  fig.innerHTML = `<figcaption>${name}</figcaption><iframe width="${w}" height="${h}" src="../index.html?v=${encodeURIComponent(P.get("v") || "")}" title="${name}"></iframe>`;
   document.getElementById("row").appendChild(fig);
   const f = fig.querySelector("iframe");
   await new Promise(r => { f.onload = r; });

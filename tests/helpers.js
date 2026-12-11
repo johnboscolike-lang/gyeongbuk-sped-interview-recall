@@ -9,15 +9,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function boot(opt = {}) {
   let html = fs.readFileSync(BASE + "index.html", "utf8").replace(/<link[^>]*(fonts|preconnect)[^>]*>/g, "");
-  html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, (m, f) => "<script>" + fs.readFileSync(BASE + f, "utf8") + "\n</script>");
-  html = html.replace('<link rel="stylesheet" href="css/app.css">', "");
+  html = html.replace(/<script src="(js\/[^"?]+)(?:\?[^"]*)?"><\/script>/g, (m, f) => "<script>" + fs.readFileSync(BASE + f, "utf8") + "\n</script>");
+  html = html.replace(/<link rel="stylesheet" href="css\/app\.css[^"]*">/, "");
   const errors = [];
   const dom = new JSDOM(html, {
     runScripts: "dangerously", pretendToBeVisual: true, url: "https://recall.test/",
     beforeParse(w) {
       if (opt.storage) w.localStorage.setItem("gb-recall.v1", JSON.stringify(opt.storage));
       w.fetch = u => {
-        try { const t = fs.readFileSync(BASE + u, "utf8"); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(t)) }); }
+        try { const t = fs.readFileSync(BASE + String(u).split("?")[0], "utf8"); return Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(t)) }); }
         catch (e) { return Promise.resolve({ ok: false, status: 404, json: () => Promise.reject(e) }); }
       };
       w.speechSynthesis = { speak() {}, cancel() {}, getVoices: () => [] };
