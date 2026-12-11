@@ -1,0 +1,28 @@
+name: 검사 (데이터·화면 흐름·휴대폰 배치)
+on:
+  push:
+  pull_request:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - name: 스크립트 문법 확인
+        run: for f in app/js/*.js app/dev/*.js; do node --check "$f"; done
+      - name: 최상위 이름 겹침 확인 (전역을 함께 쓰는 스크립트)
+        run: |
+          dup=$(grep -ho "^\(const\|let\|function\) [A-Za-z_$][A-Za-z0-9_$]*" app/js/*.js | awk '{print $2}' | sort | uniq -d)
+          if [ -n "$dup" ]; then echo "겹치는 이름: $dup"; exit 1; fi
+      - run: npm ci
+      - name: 콘텐츠 규칙·화면 흐름 테스트
+        run: npm test
+      - name: 한글 글꼴 설치 (배치 검사용)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - name: 좁은 휴대폰 화면 배치 검사 (실제 크롬, 360·412px)
+        run: npm run layout
+      - name: 화면 캡처 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: layout-screens, path: tests/layout, if-no-files-found: ignore }

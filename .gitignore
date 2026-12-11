@@ -1,0 +1,4 @@
+node_modules/
+.cache/
+tests/layout/
+.DS_Store

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>경북 초특 면접 인출노트</title>
+<meta name="claude:search" content="경북 초등특수 교사 임용 2차 심층면접을 준비하는 학습 앱. 답변 틀과 경북교육 시책을 빈칸 키워드 카드로 떠올리고, 자동 재생으로 가렸다 보여 주며 외우고, 예상 문항에 시간을 재며 답한 뒤 자체평가표로 돌아본다. 종이와 잉크 느낌의 차분한 화면에 오늘·회독·면접·기록 네 탭, 마인드맵과 서브노트가 있다. 플래시카드, 인출 연습, 깜빡이 암기, 면접 연습 앱.">
+<meta name="description" content="경북 초등특수 2차 교직적성 심층면접 대비 학습 앱. 답변 틀과 경북 시책을 키워드 카드, 이해 자동암기, 예상 문항으로 떠올리고 말해 봐요.">
+<meta name="theme-color" content="#f4f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">경북 초특 면접 <span>인출노트</span></div>
+    <nav class="tabs" id="tabs" aria-label="화면">
+      <button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>오늘</span></button>
+      <button data-v="lib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v13"/></svg><span>회독</span></button>
+      <button data-v="iv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg><span>면접</span></button>
+      <button data-v="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>기록</span></button>
+    </nav>
+    <button class="sbtn" id="gsearch" aria-label="찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  </header>
+  <main id="main"><p class="muted" id="loading">카드를 불러오는 중…</p></main>
+  <p class="foot">「경북 초등특수 2차 면접 자료 모음」의 면접 내용만 옮겼어요. 예상 문항과 답변은 자체 제작이며 실제 출제나 채점 기준이 아니에요. 기록은 이 기기의 브라우저에만 저장돼요.</p>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/home.js"></script>
+<script src="js/study.js"></script>
+<script src="js/auto.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/mindmap.js"></script>
+<script src="js/interview.js"></script>
+<script src="js/log.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

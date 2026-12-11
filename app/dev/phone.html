@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>휴대폰 폭 미리보기 (개발용)</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:12px;background:#ddd}#row{display:flex;gap:14px;align-items:flex-start}figure{margin:0;flex:none}figcaption{font-weight:700;margin:0 0 4px}iframe{border:0;display:block;background:#fff}</style>
+</head>
+<body>
+<div id="row"></div>
+<script src="screens.js"></script>
+<script>
+/* 개발용: 주소 뒤에 ?s=오늘,학습,자동재생&w=360&h=780 처럼 적으면 그 화면들을 휴대폰 폭으로 나란히 보여 준다. */
+const P = new URLSearchParams(location.search);
+const names = (P.get("s") || "오늘,회독,학습-정답,자동재생").split(",");
+const w = +(P.get("w") || 360), h = +(P.get("h") || 780);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+names.forEach(async name => {
+  const sc = DEV_SCREENS.find(x => x[0] === name);
+  if (!sc) return;
+  const fig = document.createElement("figure");
+  fig.innerHTML = `<figcaption>${name}</figcaption><iframe width="${w}" height="${h}" src="../index.html" title="${name}"></iframe>`;
+  document.getElementById("row").appendChild(fig);
+  const f = fig.querySelector("iframe");
+  await new Promise(r => { f.onload = r; });
+  const W = f.contentWindow;
+  for (let i = 0; i < 60 && !W.eval("typeof CARDS!=='undefined'&&CARDS.length>0&&QS.length>0"); i++) await wait(100);
+  W.eval(sc[1]);
+});
+</script>
+</body>
+</html>
