@@ -4,18 +4,22 @@
 
 :root {
   color-scheme: light dark;
-  /* light-dark()를 모르는 브라우저를 위한 밝은 값 */
+  /* 기본은 밝은 값. light-dark()를 아는 브라우저에서는 아래 @supports가 어두운 화면까지 맡는다 */
   --bg: #f4f2ec; --paper: #fffdf8; --ink: #1a1b1f; --muted: #6c6a63; --line: #e2ded3; --soft: #efede6;
   --acc: #2742c9; --key: #c4161c; --btn: #1a1b1f; --btnink: #fffdf8; --keysoft: #fbeceb;
   --good: #1f6b3a; --warn: #a8690a;
-  --bg: light-dark(#f4f2ec, #121316); --paper: light-dark(#fffdf8, #1b1c20); --ink: light-dark(#1a1b1f, #ecebe6);
-  --muted: light-dark(#6c6a63, #a3a19a); --line: light-dark(#e2ded3, #2e2f34); --soft: light-dark(#efede6, #24252b);
-  --acc: light-dark(#2742c9, #93a6ff); --key: light-dark(#c4161c, #ff8a8a);
-  --btn: light-dark(#1a1b1f, #ecebe6); --btnink: light-dark(#fffdf8, #121316); --keysoft: light-dark(#fbeceb, #3a2222);
-  --good: light-dark(#1f6b3a, #7fd49a); --warn: light-dark(#a8690a, #e0b060);
   --tabh: 58px;
   --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --serif: "Noto Serif KR", "AppleMyungjo", "Batang", serif;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: light-dark(#f4f2ec, #121316); --paper: light-dark(#fffdf8, #1b1c20); --ink: light-dark(#1a1b1f, #ecebe6);
+    --muted: light-dark(#6c6a63, #a3a19a); --line: light-dark(#e2ded3, #2e2f34); --soft: light-dark(#efede6, #24252b);
+    --acc: light-dark(#2742c9, #93a6ff); --key: light-dark(#c4161c, #ff8a8a);
+    --btn: light-dark(#1a1b1f, #ecebe6); --btnink: light-dark(#fffdf8, #121316); --keysoft: light-dark(#fbeceb, #3a2222);
+    --good: light-dark(#1f6b3a, #7fd49a); --warn: light-dark(#a8690a, #e0b060);
+  }
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
