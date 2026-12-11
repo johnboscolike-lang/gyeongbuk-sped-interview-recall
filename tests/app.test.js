@@ -253,6 +253,8 @@ test("인풋과 아웃풋이 같은 내용으로 이어진다: 문항 답안 틀
   assert.ok(a.d.querySelectorAll(".qrow").length >= 2 && a.d.querySelectorAll(".qrow").length < 24);
   assert.ok(a.d.querySelector('[data-q="c4"]'));
   a.run("go('home')"); await a.sleep(30);
+  await a.click('.rd[data-round="1"]');
+  assert.match(a.T("#sheetw .sheet"), /넣기 · 인풋[\s\S]*꺼내기 · 아웃풋/);
   await a.click('[data-rnote="1"]');
   assert.match(a.T("#nStageX"), /1회독 범위만/);
   assert.deepStrictEqual(a.errors, []);

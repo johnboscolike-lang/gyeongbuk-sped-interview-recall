@@ -28,12 +28,15 @@ function applyTheme() {
   const t = S.set.theme || "auto";
   if (t === "auto") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
+  /* 색: 파랑(기본)·초록·코랄. 주소에 ?color= 를 붙이면 저장하지 않고 그 색으로만 보여 준다(미리보기용) */
+  const q = new URLSearchParams(location.search).get("color");
+  document.documentElement.dataset.color = COLORS.some(c => c[0] === q) ? q : (S.set.color || "blue");
 }
 S = load();
 applyTheme();
 
 /* 고친 내용이 휴대폰에 바로 보이게, 파일 주소에 판 번호를 붙인다. index.html의 ?v= 값과 같이 올린다. */
-const APP_VER = "1.1.2";
+const APP_VER = "1.2.0";
 const getJSON = u => fetch(u + "?v=" + APP_VER).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 Promise.all(["cards", "understand", "questions", "notes"].map(n => getJSON("data/" + n + ".json"))).then(([cards, und, qs, notesData]) => {
   CARDS = cards.map((c, i) => Object.assign({ i }, c));

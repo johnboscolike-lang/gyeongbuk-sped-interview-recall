@@ -51,6 +51,7 @@ function log() {
       <label>하루 새 카드 수<input type="number" id="npd" min="5" max="200" step="5" value="${S.set.newPerDay}"></label>
       <div class="chips"><span class="fl">화면</span>${[["auto", "기기 따라"], ["light", "밝게"], ["dark", "어둡게"]].map(([v, t]) => `<button class="chip" data-th="${v}" aria-pressed="${(S.set.theme || "auto") === v}">${t}</button>`).join("")}
         <button class="chip" id="hap" aria-pressed="${S.set.haptic !== false}">진동</button></div>
+      <div class="chips"><span class="fl">색</span>${COLORS.map(([v, t]) => `<button class="chip swatch" data-col="${v}" aria-pressed="${(S.set.color || "blue") === v}"><i class="sw sw-${v}"></i>${t}</button>`).join("")}</div>
     </div>
     <h2>백업</h2>
     <div class="panel set">
@@ -66,6 +67,7 @@ function log() {
   if ($("weakGo")) $("weakGo").onclick = () => startSession({ ids: weak.map(c => c.id), all: true }, true);
   $("npd").onchange = e => { S.set.newPerDay = Math.max(5, Math.min(200, +e.target.value || 20)); save(); log(); };
   document.querySelectorAll("[data-th]").forEach(b => { b.onclick = () => { S.set.theme = b.dataset.th; save(); applyTheme(); log(); }; });
+  document.querySelectorAll("[data-col]").forEach(b => { b.onclick = () => { S.set.color = b.dataset.col; save(); applyTheme(); log(); }; });
   $("hap").onclick = () => { S.set.haptic = S.set.haptic === false; save(); log(); };
   if ($("bkOut")) $("bkOut").onclick = () => {
     try {

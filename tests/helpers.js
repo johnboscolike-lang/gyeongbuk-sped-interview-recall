@@ -8,7 +8,7 @@ const BASE = path.join(__dirname, "..", "app") + "/";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function boot(opt = {}) {
-  let html = fs.readFileSync(BASE + "index.html", "utf8").replace(/<link[^>]*(fonts|preconnect)[^>]*>/g, "");
+  let html = fs.readFileSync(BASE + "index.html", "utf8").replace(/<link[^>]*(fonts|preconnect|pretendard)[^>]*>/g, "");
   html = html.replace(/<script src="(js\/[^"?]+)(?:\?[^"]*)?"><\/script>/g, (m, f) => "<script>" + fs.readFileSync(BASE + f, "utf8") + "\n</script>");
   html = html.replace(/<link rel="stylesheet" href="css\/app\.css[^"]*">/, "");
   const errors = [];

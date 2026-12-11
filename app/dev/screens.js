@@ -3,6 +3,7 @@
 const DEV_SCREENS = [
   ["오늘", "go('home')"],
   ["회독", "go('lib')"],
+  ["회독-시트", "go('home');roundSheet(1)"],
   ["회독-선택영역", "go('lib');document.querySelector('details.axis.opt').open=true"],
   ["학습", "startSession({stage:1,all:true},true)"],
   ["학습-정답", "startSession({stage:2,all:true},true);reveal()"],

@@ -21,6 +21,7 @@ const DECK_KEYS = Object.keys(DECKS);
 const deckLabel = d => DECKS[d].name + (DECKS[d].optional ? " (선택)" : "");
 
 /* 회독: 핵심 키워드만 → 넓히기 → 세부. 회독마다 그 범위의 문제로 말해 본다. */
+const COLORS = [["blue", "파랑"], ["green", "초록"], ["coral", "코랄"]];
 const ROUNDS = {
   1: { name: "1회독 · 핵심", desc: "비전과 여섯 갈래 길, 6대 방향의 특수교육 연결, 카드 6장의 꼭 말할 단어", ask: "시책 카드 문제 6개를 40~60초로" },
   2: { name: "2회독 · 넓히기", desc: "연결 문장, 교사 실천, 용어 예문", ask: "즉답형 12문항을 3분 안팎으로" },

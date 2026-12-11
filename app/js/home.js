@@ -12,36 +12,54 @@ function lastScore(qid) {
   return a ? a : null;
 }
 
+function roundInfo(r) {
+  const p = prog(mainCards().filter(c => c.stage === r).map(c => c.id));
+  const qs = QS.filter(q => q.stage === r);
+  return { p, qs, tried: qs.filter(q => (S.att[q.id] || []).length).length };
+}
+/* 회독 줄: 이름·범위·진도만 보여 주고, 누르면 '넣기'와 '꺼내기'를 고르는 시트가 뜬다 */
 function roundsHTML() {
   return `<div class="rounds">${[1, 2, 3].map(r => {
-    const ids = mainCards().filter(c => c.stage === r).map(c => c.id);
-    const p = prog(ids);
-    const qs = QS.filter(q => q.stage === r);
-    const tried = qs.filter(q => (S.att[q.id] || []).length).length;
-    return `<section class="rd">
-      <div class="rdh"><b>${ROUNDS[r].name}</b><span class="muted small">익힘 ${p.passed}/${p.total}</span></div>
-      <p class="muted small">${ROUNDS[r].desc}</p>
-      ${stackbar(p)}
-      <div class="rdb"><span class="fl">인풋</span>
-        <button class="chip" data-rauto="${r}">▶ 자동 재생</button>
-        <button class="chip" data-rnote="${r}">읽기</button>
-      </div>
-      <div class="rdb"><span class="fl">아웃풋</span>
-        <button class="chip" data-rstudy="${r}">빈칸 떠올리기</button>
-        <button class="chip" data-rask="${r}">문항 말하기 ${tried}/${qs.length}</button>
-      </div>
-      <p class="muted small">말해 보기: ${ROUNDS[r].ask}</p>
-    </section>`;
+    const { p, qs, tried } = roundInfo(r);
+    const [no, nm] = ROUNDS[r].name.split(" · ");
+    return `<button class="rd" data-round="${r}">
+      <span class="rdn" aria-hidden="true">${r}</span>
+      <span class="rdt"><b>${nm}<span class="muted small"> ${no}</span></b><small class="muted">${ROUNDS[r].desc}</small>${stackbar(p)}</span>
+      <span class="rdc muted small"><span>익힘 ${p.passed}/${p.total}</span><span>문항 ${tried}/${qs.length}</span></span>
+    </button>`;
   }).join("")}</div>`;
 }
-function bindRounds() {
+function roundSheet(r) {
+  const { p, qs, tried } = roundInfo(r);
+  sheet(`<p class="crumbs">회독 순서</p>
+    <h2 class="sheet-h">${ROUNDS[r].name}</h2>
+    <p class="muted small">${ROUNDS[r].desc}</p>
+    ${stackbar(p)}
+    <p class="reslab">① 넣기 · 인풋</p>
+    <div class="pair">
+      <button class="btn" data-rauto="${r}">▶ 자동 재생<small>가렸다 보여 주기</small></button>
+      <button class="btn" data-rnote="${r}">서브노트 읽기<small>이 범위만</small></button>
+    </div>
+    <p class="reslab">② 꺼내기 · 아웃풋</p>
+    <div class="pair">
+      <button class="btn primary" data-rstudy="${r}">빈칸 떠올리기<small>키워드 ${p.total}장 · 익힘 ${p.passed}</small></button>
+      <button class="btn" data-rask="${r}">문항 말하기<small>${tried}/${qs.length}문항 답함</small></button>
+    </div>
+    <p class="muted small">말해 보기: ${ROUNDS[r].ask}</p>`);
+  bindRoundActs();
+}
+function bindRoundActs() {
   document.querySelectorAll("[data-rauto]").forEach(b => { b.onclick = () => {
     const r = +b.dataset.rauto;
+    closeSheet(true);
     startAuto(mainCards().filter(c => c.stage === r).map(c => c.id), ROUNDS[r].name);
   }; });
-  document.querySelectorAll("[data-rstudy]").forEach(b => { b.onclick = () => startSession({ stage: +b.dataset.rstudy, all: true }, true); });
-  document.querySelectorAll("[data-rnote]").forEach(b => { b.onclick = () => { NV.deck = "policy"; NV.q = ""; NV.stage = +b.dataset.rnote; go("notes"); }; });
-  document.querySelectorAll("[data-rask]").forEach(b => { b.onclick = () => { IVF.group = "r" + b.dataset.rask; IVF.card = ""; IVF.topic = ""; iv = null; go("iv"); }; });
+  document.querySelectorAll("[data-rstudy]").forEach(b => { b.onclick = () => { closeSheet(true); startSession({ stage: +b.dataset.rstudy, all: true }, true); }; });
+  document.querySelectorAll("[data-rnote]").forEach(b => { b.onclick = () => { closeSheet(true); NV.deck = "policy"; NV.q = ""; NV.stage = +b.dataset.rnote; go("notes"); }; });
+  document.querySelectorAll("[data-rask]").forEach(b => { b.onclick = () => { closeSheet(true); IVF.group = "r" + b.dataset.rask; IVF.card = ""; IVF.topic = ""; iv = null; go("iv"); }; });
+}
+function bindRounds() {
+  document.querySelectorAll("[data-round]").forEach(b => { b.onclick = () => roundSheet(+b.dataset.round); });
 }
 
 function home() {
@@ -57,15 +75,15 @@ function home() {
       <b class="big">${n}장</b>
       <p class="row muted"><span>복습 ${p.due.length}</span><span>새 카드 ${p.fresh.length}</span>${n ? `<span>약 ${mins}분</span>` : ""}</p>
       <div class="herob">
-        <button class="btn primary" id="go">${n ? "시작" : "새 카드 10장 더"}</button>
-        <button class="btn line" id="goAuto">▶ 자동 재생</button>
+        <button class="btn primary" id="go">${n ? "떠올리기 시작" : "새 카드 10장 더"}</button>
+        <button class="btn line" id="goAuto">▶ 먼저 자동 재생으로 보기</button>
       </div>
     </section>
     ${dq ? `<section class="dq">
       <div class="dqt"><small>오늘의 문제 · ${esc(dq.label)} · ${dq.type}</small><p>${esc(dq.prompt)}</p></div>
       <button class="btn" id="dqGo">답하기</button>
     </section>` : ""}
-    <h2>회독 현황</h2>
+    <h2>회독 현황 <span class="muted small">누르면 넣기·꺼내기를 골라요</span></h2>
     ${roundsHTML()}`;
   $("go").onclick = () => {
     if (!n) { S.set.newPerDay = ((S.log[ymd()] || {}).n || 0) + 10; save(); }
