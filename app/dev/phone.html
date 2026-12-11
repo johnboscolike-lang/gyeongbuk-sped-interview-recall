@@ -11,12 +11,14 @@
 <div id="row"></div>
 <script src="screens.js"></script>
 <script>
-/* 개발용: 주소 뒤에 ?s=오늘,학습,자동재생&w=360&h=780 처럼 적으면 그 화면들을 휴대폰 폭으로 나란히 보여 준다. */
+/* 개발용: 주소 뒤에 ?s=오늘,학습,자동재생&w=360&h=780 처럼 적으면 그 화면들을 휴대폰 폭으로 나란히 보여 준다.
+   y=,목차,end 처럼 화면 순서대로 적으면 그 화면을 내려서 보여 준다(숫자: 픽셀, end: 맨 아래, 글자: 그 제목이 있는 곳). */
 const P = new URLSearchParams(location.search);
 const names = (P.get("s") || "오늘,회독,학습-정답,자동재생").split(",");
 const w = +(P.get("w") || 360), h = +(P.get("h") || 780);
+const ys = (P.get("y") || "").split(",");
 const wait = ms => new Promise(r => setTimeout(r, ms));
-names.forEach(async name => {
+names.forEach(async (name, idx) => {
   const sc = DEV_SCREENS.find(x => x[0] === name);
   if (!sc) return;
   const fig = document.createElement("figure");
@@ -27,6 +29,12 @@ names.forEach(async name => {
   const W = f.contentWindow;
   for (let i = 0; i < 60 && !W.eval("typeof CARDS!=='undefined'&&CARDS.length>0&&QS.length>0"); i++) await wait(100);
   W.eval(sc[1]);
+  const y = ys[idx];
+  if (!y) return;
+  await wait(500);
+  if (y === "end") W.scrollTo(0, 1e6);
+  else if (/^\d+$/.test(y)) W.scrollTo(0, +y);
+  else { const el = [...W.document.querySelectorAll("#main h2, #main h3, #main summary")].find(e => e.textContent.includes(y)); if (el) el.scrollIntoView({ block: "start" }); }
 });
 </script>
 </body>
