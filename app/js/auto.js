@@ -145,7 +145,7 @@ function auto() {
         <div class="phase${sh ? " sh" : ""}"><i></i></div>
         <p class="plab">${ap.playing ? (sh ? "정답 보는 중" : "떠올리는 중") : "멈춤"} · ${sec}초</p>
       </article>
-      <div class="ctrl">
+      <div class="apctl"><div class="ctrl">
         <button class="btn" id="apPrev">◀ 이전</button>
         <button class="btn primary" id="apPlay">${ap.playing ? "❚❚ 멈춤" : "▶ 재생"}</button>
         <button class="btn" id="apNextB">다음 ▶</button>
@@ -153,7 +153,7 @@ function auto() {
       <div class="ctrl c2">
         <button class="btn g1" id="apMiss">몰라요<small>4장 뒤에 다시</small></button>
         <button class="btn" id="apEnd">끝내기</button>
-      </div>
+      </div></div>
       <details class="panel apset"><summary>재생 설정</summary><div class="set">
         ${rangeHTML("hs", "떠올리는 시간", 1, 12, S.set.hideSec)}
         ${rangeHTML("ss", "정답 보는 시간", 1, 12, S.set.showSec)}
