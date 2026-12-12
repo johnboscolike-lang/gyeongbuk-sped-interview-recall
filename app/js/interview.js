@@ -4,12 +4,14 @@
    채점은 자료 모음 5장의 자체평가표(6항목 × 3점 → 60점 환산)를 그대로 쓴다. 공식 평가표가 아니다. */
 "use strict";
 
-const IVF = { group: "all", card: "", topic: "" };
+const IVF = { group: "all", card: "", topic: "", region: "" };
 let iv = null;
 let ivTimer = null;
 let ivRec = null;
 
-const IV_GROUPS = ["구상형", "즉답·평가원형", "즉답·경북형", "시책 카드 문제"];
+const IV_GROUPS = ["구상형", "즉답·평가원형", "즉답·경북형", "시책 카드 문제", "기출·책 해설"];
+const IV_EXAM = "기출·책 해설";
+const IV_REGIONS = ["평가원", "경북", "대구", "서울", "경기", "강원"];
 const PREP_SEC = 600;                 // 구상실 10분
 const ROOM_SEC = 900;                 // 평가실 15분
 const SET_TARGET = [270, 180, 180, 210]; // 최근 계획의 배분 예시: 구상 4:30 · 즉답 3:00 · 3:00 · 시책 3:30
@@ -81,10 +83,12 @@ function ivList() {
   const round = /^r[123]$/.test(f.group) ? +f.group[1] : 0;
   const [td, tt] = f.topic ? f.topic.split("|") : [];
   const inTopic = f.topic ? relatedQs(td, tt) : null;
-  const list = QS.filter(q => (f.group === "all" || q.group === f.group || q.stage === round) && (!f.card || q.cards.includes(f.card)) && (!inTopic || inTopic.includes(q)));
+  const regionOk = q => !f.region || f.group !== IV_EXAM || (f.region === "그 밖" ? !IV_REGIONS.includes(q.region) : q.region === f.region);
+  const list = QS.filter(q => (f.group === "all" || q.group === f.group || q.stage === round) && (!f.card || q.cards.includes(f.card)) && (!inTopic || inTopic.includes(q)) && regionOk(q));
+  const exN = QS.filter(q => q.group === IV_EXAM).length;
   const last = S.sets.slice(-1)[0];
   $("main").innerHTML = `<h1>면접</h1>
-    <p class="muted">예상 문항 ${QS.length}개. 모두 자체 제작이며 실제 기출이나 채점 기준이 아니에요.</p>
+    <p class="muted">예상 문항 ${QS.length - exN}개와 책에 실린 기출 ${exN}개. 기출은 응시자 후기로 복기한 문항이고 답안 틀은 책 해설의 키워드 분석이에요. 둘 다 채점 기준은 아니에요.</p>
     <section class="today setbox">
       <small>실전 세트</small>
       <p class="setd">구상실 10분 → 평가실 15분 · 구상형 1 + 즉답형 3(평가원 2 · 경북 1)</p>
@@ -94,6 +98,7 @@ function ivList() {
     <div class="chips">
       <button class="chip" data-g="all" aria-pressed="${f.group === "all" && !f.card && !f.topic}">전체 ${QS.length}</button>
       ${IV_GROUPS.map(g => `<button class="chip" data-g="${g}" aria-pressed="${f.group === g}">${g} ${QS.filter(q => q.group === g).length}</button>`).join("")}
+      ${f.group === IV_EXAM ? `</div><div class="chips"><span class="fl">지역</span>${["", ...IV_REGIONS, "그 밖"].map(r => `<button class="chip" data-rg="${r}" aria-pressed="${(f.region || "") === r}">${r || "전체"}</button>`).join("")}` : ""}
       ${round ? `<button class="chip" data-g="all" aria-pressed="true">${round}회독 범위 ✕</button>` : ""}
       ${f.card ? `<button class="chip" id="ivCardX" aria-pressed="true">고른 카드가 쓰이는 문항 ✕</button>` : ""}
       ${f.topic ? `<button class="chip" id="ivTopicX" aria-pressed="true">‘${esc(tt)}’ 관련 문항 ✕</button>` : ""}
@@ -109,7 +114,8 @@ function ivList() {
       </button>`;
     }).join("") || `<p class="muted">해당하는 문항이 없어요.</p>`}</div>`;
   $("setGo").onclick = () => ivStart(pickSet(), "set");
-  document.querySelectorAll("[data-g]").forEach(b => { b.onclick = () => { IVF.group = b.dataset.g; IVF.card = ""; IVF.topic = ""; ivList(); }; });
+  document.querySelectorAll("[data-g]").forEach(b => { b.onclick = () => { IVF.group = b.dataset.g; IVF.card = ""; IVF.topic = ""; IVF.region = ""; ivList(); }; });
+  document.querySelectorAll("[data-rg]").forEach(b => { b.onclick = () => { IVF.region = b.dataset.rg; ivList(); }; });
   if ($("ivCardX")) $("ivCardX").onclick = () => { IVF.card = ""; ivList(); };
   if ($("ivTopicX")) $("ivTopicX").onclick = () => { IVF.topic = ""; ivList(); };
   $("ivPlay").onclick = () => startAuto(list.map(q => q.id), "예상 문항 답안 틀", { free: true });

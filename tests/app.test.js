@@ -84,9 +84,9 @@ test("회독 화면: 목차의 주제를 누르면 주제 시트, 거기서 주�
   const a = await boot();
   a.run("go('lib')"); await a.sleep(30);
   const axes = [...a.d.querySelectorAll(".axis")];
-  assert.strictEqual(axes.length, 4);
+  assert.strictEqual(axes.length, 11);
   assert.match(axes[0].textContent, /경북 시책/);
-  assert.ok(axes[3].matches("details.opt") && /선택 · 답변의 뼈대/.test(axes[3].textContent));
+  assert.ok(axes[10].matches("details.opt") && /선택 · 답변의 뼈대/.test(axes[10].textContent));
   await a.click('.topic[data-t="답변 틀"]');
   assert.match(a.T(".sheet-h"), /답변 틀/);
   await a.click("#tsAuto");
@@ -128,7 +128,7 @@ test("마인드맵: 영역 → 주제 → 카드 노드, 카드 노드를 누르
 test("면접 한 문항(즉답형): 첫 문장 시간 → 답변 끝 → 돌아보기 → 자체평가 60점 환산 → 저장", async () => {
   const a = await boot();
   a.run("go('iv')"); await a.sleep(30);
-  assert.strictEqual(a.d.querySelectorAll(".qrow").length, 59);
+  assert.strictEqual(a.d.querySelectorAll(".qrow").length, 207);
   await a.click('[data-q="e1"]');
   assert.match(a.T(".opener"), /즉답형 ○번 문항에 대하여 말씀드리겠습니다/);
   a.run("$('ivText').value='먼저 공감하고 협력교수를 제안하겠습니다';$('ivText').oninput({target:$('ivText')})");
@@ -210,25 +210,25 @@ test("찾기와 기록 화면, 저장된 기록 이어 가기", async () => {
   assert.match(a.T("#gres"), /키워드 카드/);
   assert.match(a.T("#gres"), /면접 문항/);
   a.run("closeSheet(true);go('log')"); await a.sleep(30);
-  assert.match(a.T(".stats"), /1\/262/);
+  assert.match(a.T(".stats"), /1\/635/);
   assert.deepStrictEqual(a.errors, []);
   a.close();
 });
 
 test("답변의 뼈대는 선택 영역: 맨 뒤에 있고 오늘 카드·회독·바로 재생에 나오지 않으며, 켜면 함께 나온다", async () => {
   const a = await boot();
-  assert.strictEqual(a.run("DECK_KEYS.join(',')"), "policy,six,terms,frame");
-  assert.strictEqual(a.run("mainCards().length"), 262);
+  assert.strictEqual(a.run("DECK_KEYS.join(',')"), "policy,six,role,incl,iep,beh,safe,part,fut,iss,frame");
+  assert.strictEqual(a.run("mainCards().length"), 635);
   await a.click("#go");
   assert.strictEqual(a.run("sess.q.some(id=>BY[id].deck==='frame')"), false);
   assert.strictEqual(a.run("BY[sess.q[0]].deck"), "policy");
-  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 56);
+  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 179);
   assert.strictEqual(a.run("scopeIds({deck:'frame',all:true}).length"), 40);
-  assert.strictEqual(a.run("apSets().find(x=>x[0]==='all')[2].length"), 262);
+  assert.strictEqual(a.run("apSets().find(x=>x[0]==='all')[2].length"), 635);
   a.run("go('lib')"); await a.sleep(30);
   await a.click("#optOn");
-  assert.strictEqual(a.run("mainCards().length"), 302);
-  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 68);
+  assert.strictEqual(a.run("mainCards().length"), 675);
+  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 191);
   assert.deepStrictEqual(a.errors, []);
   a.close();
 });
@@ -238,7 +238,7 @@ test("인풋과 아웃풋이 같은 내용으로 이어진다: 문항 답안 틀
   a.run("go('iv')"); await a.sleep(30);
   await a.click("#ivRead");
   assert.strictEqual(a.run("view"), "notes");
-  assert.strictEqual(a.d.querySelectorAll(".nqs").length, 59);
+  assert.strictEqual(a.d.querySelectorAll(".nqs").length, 207);
   assert.match(a.T("#nbody"), /답변 골격 · 예상질문 페이지/);
   assert.match(a.T("#nbody"), /답변 뼈대 · 대기실 요약집/);
   await a.click("[data-qplay]");
@@ -250,7 +250,7 @@ test("인풋과 아웃풋이 같은 내용으로 이어진다: 문항 답안 틀
   assert.match(a.T("#tsQs"), /관련 문항 \d+개로 말해 보기/);
   await a.click("#tsQs");
   assert.strictEqual(a.run("view"), "iv");
-  assert.ok(a.d.querySelectorAll(".qrow").length >= 2 && a.d.querySelectorAll(".qrow").length < 59);
+  assert.ok(a.d.querySelectorAll(".qrow").length >= 2 && a.d.querySelectorAll(".qrow").length < 207);
   assert.ok(a.d.querySelector('[data-q="c4"]'));
   a.run("go('home')"); await a.sleep(30);
   await a.click('.rd[data-round="1"]');
@@ -278,12 +278,9 @@ test("출처 표시: 책에서 정리한 카드는 '책 정리', 생활법령·�
   assert.strictEqual(a.run("srcLabel('국립특수교육원 특수교육 연차보고서 2022~2026')"), "공식 자료 국립특수교육원 특수교육 연차보고서 2022~2026");
   assert.strictEqual(a.run("srcLabel('교육부 제6차 특수교육발전 5개년 계획(2023~2027) 14쪽')"), "공식 자료 교육부 제6차 특수교육발전 5개년 계획(2023~2027) 14쪽");
   assert.strictEqual(a.run("srcLabel('서진(1) 디지털 기반 교육 · 교육부 제6차 특수교육발전 5개년 계획')"), "책 정리 서진(1) 디지털 기반 교육 · 교육부 제6차 특수교육발전 5개년 계획");
-  // 실제 카드 시트에서도: 책 카드(t78)와 자료 모음 카드(첫 정책 카드)
-  a.run("cardSheet('t78')"); await a.sleep(30);
-  assert.match(a.T(".sheet .src"), /^책 정리 서진/);
-  a.run("closeSheet && closeSheet()"); await a.sleep(30);
-  a.run("cardSheet('t157')"); await a.sleep(30);
-  assert.match(a.T(".sheet .src"), /^공식 자료 생활법령/);
+  // 실제 카드 시트에서도: 책 카드(i01)와 자료 모음 카드(첫 정책 카드)
+  a.run("cardSheet('i01')"); await a.sleep(30);
+  assert.match(a.T(".sheet .src"), /^책 정리 /);
   a.run("closeSheet && closeSheet()"); await a.sleep(30);
   a.run("cardSheet('p01')"); await a.sleep(30);
   assert.match(a.T(".sheet .src"), /^자료 모음 /);

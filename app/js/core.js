@@ -9,12 +9,20 @@ const FRAMED = (() => { try { return window.self !== window.top; } catch (e) { r
 const DAY = 864e5;
 const MINUTE = 6e4;
 
-/* 목차: 무엇과 잇나(시책) → 현장에서 어떻게 하나(카드 6장) → 전문성을 보여 주는 말(키워드) → [선택] 어떻게 말하나(뼈대)
+/* 목차: 무엇과 잇나(시책) → 현장에서 어떻게 하나(카드 6장) → 책 3권의 특수교육 내용(8개 영역) → [선택] 어떻게 말하나(뼈대)
+   책 영역(book: true)은 서진(1)·서진(2)·박해인 세 권만 근거로 짰다(1.5.0).
    optional 영역은 맨 뒤에 두고, 오늘 카드·회독·바로 재생에 넣지 않는다(설정에서 켜거나 주제를 직접 고르면 볼 수 있다). */
 const DECKS = {
   policy: { name: "경북 시책", sub: "무엇과 잇나" },
   six: { name: "시책 학습카드 6장", sub: "현장에서 어떻게 하나" },
-  terms: { name: "특수교육 키워드", sub: "전문성을 보여 주는 말" },
+  role: { name: "교직관·교사", sub: "어떤 교사인가", book: true },
+  incl: { name: "통합교육", sub: "함께 배우게 하는 방법", book: true },
+  iep: { name: "개별화교육·학급 운영", sub: "진단에서 IEP, 학급까지", book: true },
+  beh: { name: "행동지원·의사소통", sub: "도전행동, AAC, 중도중복", book: true },
+  safe: { name: "인권·안전", sub: "지키고 알리는 절차", book: true },
+  part: { name: "학부모·지원인력 협력", sub: "상담과 갈등 조정", book: true },
+  fut: { name: "미래교육·디지털", sub: "에듀테크와 AI", book: true },
+  iss: { name: "교육 이슈", sub: "시민·인성·진로·책임교육", book: true },
   frame: { name: "답변의 뼈대", sub: "어떻게 말하나", optional: true }
 };
 const DECK_KEYS = Object.keys(DECKS);
@@ -23,9 +31,9 @@ const deckLabel = d => DECKS[d].name + (DECKS[d].optional ? " (선택)" : "");
 /* 회독: 핵심 키워드만 → 넓히기 → 세부. 회독마다 그 범위의 문제로 말해 본다. */
 const COLORS = [["blue", "파랑"], ["green", "초록"], ["coral", "코랄"]];
 const ROUNDS = {
-  1: { name: "1회독 · 핵심", desc: "비전과 여섯 갈래 길, 6대 방향의 특수교육 연결, 카드 6장의 꼭 말할 단어", ask: "시책 카드 문제 6개를 40~60초로" },
-  2: { name: "2회독 · 넓히기", desc: "연결 문장, 교사 실천, 용어 예문", ask: "즉답형 12문항을 3분 안팎으로" },
-  3: { name: "3회독 · 실전", desc: "세부 사업과 마무리 문장까지", ask: "구상형 6문항과 실전 세트" }
+  1: { name: "1회독 · 핵심", desc: "비전과 6대 방향, 카드 6장, 책 8개 영역의 정의·핵심어", ask: "시책 카드 문제 6개를 40~60초로" },
+  2: { name: "2회독 · 넓히기", desc: "책 8개 영역의 방안·실천과 연결 문장", ask: "즉답형 문항을 3분 안팎으로" },
+  3: { name: "3회독 · 실전", desc: "세부 절차·사례와 마무리 문장까지", ask: "구상형과 책 해설이 있는 기출, 실전 세트" }
 };
 
 const STATUS = { passed: "익힘", learning: "배우는 중", shaky: "헷갈림", retry: "다시", unseen: "안 봄" };

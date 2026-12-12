@@ -6,7 +6,8 @@ const fs = require("fs");
 const path = require("path");
 const D = n => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "app", "data", n + ".json"), "utf8"));
 const cards = D("cards"), und = D("understand"), qs = D("questions"), notes = D("notes");
-const DECKS = ["frame", "policy", "six", "terms"];
+const DECKS = ["policy", "six", "role", "incl", "iep", "beh", "safe", "part", "fut", "iss", "frame"];
+const BOOK_DECKS = ["role", "incl", "iep", "beh", "safe", "part", "fut", "iss"];
 const FLAGS = ["", "해석", "예시", "2026 기준", "연습용 제안", "보도", "기출 재구성"];
 const topicKeys = new Set(notes.map(n => n.deck + "|" + n.topic));
 const blanks = q => (q.match(/\{[^{}]+\}/g) || []);
@@ -45,7 +46,7 @@ test("모든 주제에 카드나 이해 항목이 있고, 1회독 카드만으�
     assert.ok(has, n.topic + " 비어 있음");
     assert.ok(n.summary, n.topic + " 요약");
   }
-  for (const d of DECKS) assert.ok(cards.some(c => c.deck === d && c.stage === 1) || d === "terms", d + " 1회독 카드");
+  for (const d of DECKS) assert.ok(cards.some(c => c.deck === d && c.stage === 1) || false, d + " 1회독 카드");
 });
 
 test("해석·기준 구분: 특수교육 연결 카드는 '해석', 2026 사업 카드는 '2026 기준' 표시가 있다", () => {
@@ -57,10 +58,10 @@ test("해석·기준 구분: 특수교육 연결 카드는 '해석', 2026 사업
   assert.match(vision.caution, /만들어 말하지 말 것/);
 });
 
-test("문항: 59개(구상 18 · 평가원 즉답 21 · 경북 즉답 14 · 시책 카드 6), 연결된 카드가 모두 있다", () => {
-  assert.strictEqual(qs.length, 59);
+test("문항: 경북 자료 모음 24개를 그대로 두고, 책 해설이 있는 기출을 따로 묶는다. 연결된 카드가 모두 있다", () => {
   const by = g => qs.filter(q => q.group === g).length;
-  assert.deepStrictEqual(["구상형", "즉답·평가원형", "즉답·경북형", "시책 카드 문제"].map(by), [18, 21, 14, 6]);
+  assert.deepStrictEqual(["구상형", "즉답·평가원형", "즉답·경북형", "시책 카드 문제"].map(g => qs.filter(q => q.group === g && /^3-\d /.test(q.src)).length), [6, 6, 6, 6]);
+  assert.ok(by("기출·책 해설") >= 100, "기출 " + by("기출·책 해설"));
   const cid = new Set(cards.map(c => c.id)), uid = new Set(und.map(u => u.id));
   for (const q of qs) {
     assert.ok(q.prompt && q.title && q.label, q.id);
@@ -70,8 +71,17 @@ test("문항: 59개(구상 18 · 평가원 즉답 21 · 경북 즉답 14 · 시�
     q.cards.forEach(c => assert.ok(cid.has(c), q.id + " 없는 카드 " + c));
     q.und.forEach(u => assert.ok(uid.has(u), q.id + " 없는 이해 " + u));
     assert.ok([1, 2, 3].includes(q.stage) && q.sec > 0, q.id);
-    assert.strictEqual(q.type, q.group === "구상형" ? "구상형" : "즉답형", q.id);
+    if (q.group === "기출·책 해설") {
+      assert.ok(["구상형", "즉답형"].includes(q.type), q.id);
+      assert.match(q.src, /^(서진|박해인)/, q.id + " 책 출처");
+      assert.match(q.frames[0].from, /책 해설/, q.id);
+    } else assert.strictEqual(q.type, q.group === "구상형" ? "구상형" : "즉답형", q.id);
   }
+});
+
+test("책 영역은 책 3권만 근거로 한다(출처가 책 이름으로 시작)", () => {
+  for (const x of [...cards, ...und].filter(x => BOOK_DECKS.includes(x.deck))) assert.match(x.src, /^(서진\(1\)|서진\(2\)|박해인)/, x.id + " " + x.src);
+  for (const x of [...cards, ...und]) assert.ok(!/생활법령|법제처|연차보고서/.test(x.src), x.id + " 책이 아닌 출처");
 });
 
 test("일정·개인 정보가 데이터에 들어 있지 않다", () => {
