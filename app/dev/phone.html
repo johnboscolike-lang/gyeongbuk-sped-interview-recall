@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="row"></div>
-<script src="screens.js"></script>
+<script>document.write('<script src="screens.js?v=' + encodeURIComponent(new URLSearchParams(location.search).get("v") || "") + '"><\/script>');</script>
 <script>
 /* 개발용: 주소 뒤에 ?s=오늘,학습,자동재생&w=360&h=780 처럼 적으면 그 화면들을 휴대폰 폭으로 나란히 보여 준다.
    c=blue,green,coral 처럼 화면 순서대로 색을, y=,목차,end 처럼 화면 순서대로 적으면 그 화면을 내려서 보여 준다(숫자: 픽셀, end: 맨 아래, 글자: 그 제목이 있는 곳). */
