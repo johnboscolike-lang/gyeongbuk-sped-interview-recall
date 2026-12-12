@@ -128,7 +128,7 @@ test("마인드맵: 영역 → 주제 → 카드 노드, 카드 노드를 누르
 test("면접 한 문항(즉답형): 첫 문장 시간 → 답변 끝 → 돌아보기 → 자체평가 60점 환산 → 저장", async () => {
   const a = await boot();
   a.run("go('iv')"); await a.sleep(30);
-  assert.strictEqual(a.d.querySelectorAll(".qrow").length, 24);
+  assert.strictEqual(a.d.querySelectorAll(".qrow").length, 59);
   await a.click('[data-q="e1"]');
   assert.match(a.T(".opener"), /즉답형 ○번 문항에 대하여 말씀드리겠습니다/);
   a.run("$('ivText').value='먼저 공감하고 협력교수를 제안하겠습니다';$('ivText').oninput({target:$('ivText')})");
@@ -210,7 +210,7 @@ test("찾기와 기록 화면, 저장된 기록 이어 가기", async () => {
   assert.match(a.T("#gres"), /키워드 카드/);
   assert.match(a.T("#gres"), /면접 문항/);
   a.run("closeSheet(true);go('log')"); await a.sleep(30);
-  assert.match(a.T(".stats"), /1\/88/);
+  assert.match(a.T(".stats"), /1\/262/);
   assert.deepStrictEqual(a.errors, []);
   a.close();
 });
@@ -218,17 +218,17 @@ test("찾기와 기록 화면, 저장된 기록 이어 가기", async () => {
 test("답변의 뼈대는 선택 영역: 맨 뒤에 있고 오늘 카드·회독·바로 재생에 나오지 않으며, 켜면 함께 나온다", async () => {
   const a = await boot();
   assert.strictEqual(a.run("DECK_KEYS.join(',')"), "policy,six,terms,frame");
-  assert.strictEqual(a.run("mainCards().length"), 88);
+  assert.strictEqual(a.run("mainCards().length"), 262);
   await a.click("#go");
   assert.strictEqual(a.run("sess.q.some(id=>BY[id].deck==='frame')"), false);
   assert.strictEqual(a.run("BY[sess.q[0]].deck"), "policy");
-  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 16);
-  assert.strictEqual(a.run("scopeIds({deck:'frame',all:true}).length"), 32);
-  assert.strictEqual(a.run("apSets().find(x=>x[0]==='all')[2].length"), 88);
+  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 56);
+  assert.strictEqual(a.run("scopeIds({deck:'frame',all:true}).length"), 40);
+  assert.strictEqual(a.run("apSets().find(x=>x[0]==='all')[2].length"), 262);
   a.run("go('lib')"); await a.sleep(30);
   await a.click("#optOn");
-  assert.strictEqual(a.run("mainCards().length"), 120);
-  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 25);
+  assert.strictEqual(a.run("mainCards().length"), 302);
+  assert.strictEqual(a.run("scopeIds({stage:1,all:true}).length"), 68);
   assert.deepStrictEqual(a.errors, []);
   a.close();
 });
@@ -238,7 +238,7 @@ test("인풋과 아웃풋이 같은 내용으로 이어진다: 문항 답안 틀
   a.run("go('iv')"); await a.sleep(30);
   await a.click("#ivRead");
   assert.strictEqual(a.run("view"), "notes");
-  assert.strictEqual(a.d.querySelectorAll(".nqs").length, 24);
+  assert.strictEqual(a.d.querySelectorAll(".nqs").length, 59);
   assert.match(a.T("#nbody"), /답변 골격 · 예상질문 페이지/);
   assert.match(a.T("#nbody"), /답변 뼈대 · 대기실 요약집/);
   await a.click("[data-qplay]");
@@ -250,7 +250,7 @@ test("인풋과 아웃풋이 같은 내용으로 이어진다: 문항 답안 틀
   assert.match(a.T("#tsQs"), /관련 문항 \d+개로 말해 보기/);
   await a.click("#tsQs");
   assert.strictEqual(a.run("view"), "iv");
-  assert.ok(a.d.querySelectorAll(".qrow").length >= 2 && a.d.querySelectorAll(".qrow").length < 24);
+  assert.ok(a.d.querySelectorAll(".qrow").length >= 2 && a.d.querySelectorAll(".qrow").length < 59);
   assert.ok(a.d.querySelector('[data-q="c4"]'));
   a.run("go('home')"); await a.sleep(30);
   await a.click('.rd[data-round="1"]');
@@ -265,5 +265,28 @@ test("모든 키워드 카드 주제에 인풋(이해나 노트)과 아웃풋(�
   const a = await boot();
   const lonely = a.run("DECK_KEYS.filter(d=>!DECKS[d].optional).flatMap(d=>topicsOf(d).filter(t=>cardsOf(d,t).length&&!relatedQs(d,t).length).map(t=>d+'|'+t)).join(',')");
   assert.strictEqual(lonely, "");
+  a.close();
+});
+
+test("출처 표시: 책에서 정리한 카드는 '책 정리', 생활법령·교육청 자료로 확인한 카드는 '공식 자료', 자료 모음에서 온 카드는 '자료 모음'으로 나온다", async () => {
+  const a = await boot();
+  assert.strictEqual(a.run("srcLabel('서진(1) 안전교육')"), "책 정리 서진(1) 안전교육");
+  assert.strictEqual(a.run("srcLabel('박해인 학부모 상담')"), "책 정리 박해인 학부모 상담");
+  assert.strictEqual(a.run("srcLabel('4-7 키워드 뱅크')"), "자료 모음 4-7 키워드 뱅크");
+  assert.strictEqual(a.run("srcLabel('생활법령 특수교육법 제22조')"), "공식 자료 생활법령 특수교육법 제22조");
+  assert.strictEqual(a.run("srcLabel('경기도교육청 학교폭력 사안처리 가이드북(2022판)')"), "공식 자료 경기도교육청 학교폭력 사안처리 가이드북(2022판)");
+  assert.strictEqual(a.run("srcLabel('국립특수교육원 특수교육 연차보고서 2022~2026')"), "공식 자료 국립특수교육원 특수교육 연차보고서 2022~2026");
+  assert.strictEqual(a.run("srcLabel('교육부 제6차 특수교육발전 5개년 계획(2023~2027) 14쪽')"), "공식 자료 교육부 제6차 특수교육발전 5개년 계획(2023~2027) 14쪽");
+  assert.strictEqual(a.run("srcLabel('서진(1) 디지털 기반 교육 · 교육부 제6차 특수교육발전 5개년 계획')"), "책 정리 서진(1) 디지털 기반 교육 · 교육부 제6차 특수교육발전 5개년 계획");
+  // 실제 카드 시트에서도: 책 카드(t78)와 자료 모음 카드(첫 정책 카드)
+  a.run("cardSheet('t78')"); await a.sleep(30);
+  assert.match(a.T(".sheet .src"), /^책 정리 서진/);
+  a.run("closeSheet && closeSheet()"); await a.sleep(30);
+  a.run("cardSheet('t157')"); await a.sleep(30);
+  assert.match(a.T(".sheet .src"), /^공식 자료 생활법령/);
+  a.run("closeSheet && closeSheet()"); await a.sleep(30);
+  a.run("cardSheet('p01')"); await a.sleep(30);
+  assert.match(a.T(".sheet .src"), /^자료 모음 /);
+  assert.deepStrictEqual(a.errors, []);
   a.close();
 });

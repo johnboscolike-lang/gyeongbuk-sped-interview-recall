@@ -16,6 +16,11 @@ const SOURCE_MAP = [
   ["1-4 답변 틀", "선택 › 답변 틀, 시작·마무리 문장"],
   ["2-1 ~ 2-4 면접 전략", "선택 › 면접 형식, 시간과 구상, 즉답 요령"],
   ["2-5 · 2-6 함정, 회복 문구, 마지막 5분 카드", "선택 › 즉답 요령, 위기 회복 문구, 답변 틀"],
+  ["책 · 통합교육 운영, 개별화교육지원팀, 지원인력, 학부모 상담, 도전행동, 입학·취학, 교직 태도", "특수교육 키워드 · 같은 이름의 주제 7개"],
+  ["책 · 안전사고, 학교폭력, 학대·성폭력 신고, 인권, 중도·중복장애, 교사 소진, 미래교육", "특수교육 키워드 · 같은 이름의 주제 7개"],
+  ["책 · 2026 경북 즉문즉답(응시자 후기)", "경북 시책 · 경북 AI 도구"],
+  ["책 · 문항 모양(문제점→방안, 태도→실천, 사전·중·사후)", "선택 · 답변의 뼈대 › 책 속 문항 풀이 틀"],
+  ["책 · 기출 유형을 바꾼 연습 문항 34개", "면접 · 구상 7~18, 평가원 즉답 7~20, 경북 즉답 7~14"],
   ["6 연습 일정, 시험 일시·장소, 당일 준비물", "넣지 않았어요"]
 ];
 
@@ -59,10 +64,10 @@ function log() {
       <div class="chips">${FRAMED ? "" : `<button class="chip" id="bkOut">기록 파일로 받기</button>`}<label class="chip filebtn">기록 파일 불러오기<input type="file" id="bkIn" accept="application/json,.json" hidden></label><button class="chip danger" id="bkReset">기록 모두 지우기</button></div>
     </div>
     <h2>이 앱에 대하여</h2>
-    <details class="panel"><summary>자료 모음의 어느 부분이 앱 어디에 있나</summary>
-      <table class="times"><thead><tr><th>자료 모음</th><th>앱</th></tr></thead><tbody>${SOURCE_MAP.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table>
+    <details class="panel"><summary>자료가 앱 어디에 있나</summary>
+      <table class="times"><thead><tr><th>자료</th><th>앱</th></tr></thead><tbody>${SOURCE_MAP.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table>
     </details>
-    <p class="muted small">「경북 초등특수 2차 면접 자료 모음」에서 면접 내용만 옮겼어요. 일정, 시험 일시·장소, 당일 준비물은 넣지 않았어요. 예상 문항·답변 골격·답변 예시는 모두 자체 제작이며 실제 출제나 채점 기준이 아니에요. 특수교육과의 연결은 공개된 시책에 대한 해석이에요.</p>`;
+    <p class="muted small">「경북 초등특수 2차 면접 자료 모음」과 책 3권(서진면접 1·2, 박해인 면접내용)에서 면접 내용을 정리했어요. 책 내용은 직접 요약해 다시 쓴 것이고, 글자 인식이 흐린 곳은 읽히는 것만 담았어요. 법령·절차 몇 가지는 생활법령·국가법령정보센터·경기도교육청 자료로 다시 확인해 '공식 자료'로 표시했어요(경북 자료가 아니라 다를 수 있어요). 일정, 시험 일시·장소, 당일 준비물은 넣지 않았어요. 예상 문항·답변 골격·답변 예시는 모두 자체 제작이며 실제 출제나 채점 기준이 아니에요. 특수교육과의 연결은 공개된 시책에 대한 해석이에요.</p>`;
   document.querySelectorAll("[data-cid]").forEach(b => { b.onclick = () => cardSheet(b.dataset.cid); });
   if ($("weakGo")) $("weakGo").onclick = () => startSession({ ids: weak.map(c => c.id), all: true }, true);
   $("npd").onchange = e => { S.set.newPerDay = Math.max(5, Math.min(200, +e.target.value || 20)); save(); log(); };

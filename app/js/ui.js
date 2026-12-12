@@ -1,6 +1,9 @@
 /* ui.js — 공통 화면 조각: 알림, 시트(휴대폰은 아래에서, 넓은 화면은 오른쪽에서), 카드·주제 시트, 통합 찾기. */
 "use strict";
 
+/* 카드 출처 표시: 책(서진·박해인)에서 정리한 것은 '책 정리', 생활법령·경기도교육청·국립특수교육원·교육부 자료로 확인해 넣은 것은 '공식 자료', 나머지(원래 자료 모음)는 '자료 모음' */
+function srcLabel(src) { return (/서진|박해인/.test(src) ? "책 정리 " : /생활법령|법제처|경기도교육청|국립특수교육원|교육부/.test(src) ? "공식 자료 " : "자료 모음 ") + src; }
+
 function toast(t) {
   const e = $("toast");
   e.textContent = t; e.hidden = false;
@@ -72,7 +75,7 @@ function cardSheet(id) {
         <button class="btn" id="shQs">이 카드가 쓰이는 문항</button>
         <button class="star" id="shStar" aria-pressed="${!!S.star[id]}" aria-label="별표">★</button>
       </div>
-      <p class="src">자료 모음 ${esc(c.src)}</p>`);
+      <p class="src">${esc(srcLabel(c.src))}</p>`);
     s.querySelectorAll(".blank").forEach(b => { b.onclick = () => {
       b.classList.add("on"); haptic(6);
       if (![...s.querySelectorAll(".blank")].some(x => !x.classList.contains("on"))) { shown = true; draw(); }

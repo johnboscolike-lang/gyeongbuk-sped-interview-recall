@@ -56,7 +56,7 @@ function study() {
       <div class="tools">
         ${!sh && !sess.hint ? `<button class="link" id="hintb">힌트: 첫 글자·초성</button>` : ""}
         <button class="star" id="star" aria-pressed="${!!S.star[id]}" aria-label="별표">★</button>
-        <span class="src">자료 모음 ${esc(c.src)}</span>
+        <span class="src">${esc(srcLabel(c.src))}</span>
       </div>
     </article>
     <div class="acts two">${sh

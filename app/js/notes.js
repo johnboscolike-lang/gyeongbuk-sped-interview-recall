@@ -58,7 +58,7 @@ function notes() {
   else body = topicsOf(NV.deck).map(t => noteTopicHTML(NV.deck, t, "", 0)).join("");
   const plainDeck = !q && !stage;
   $("main").innerHTML = `<h1>서브노트</h1>
-    <p class="muted">자료 모음을 주제별로 요약했어요. 빨간 글자가 답변에서 꺼낼 키워드예요.</p>
+    <p class="muted">자료 모음과 책 내용을 주제별로 요약했어요. 빨간 글자가 답변에서 꺼낼 키워드예요. 가이드북·매뉴얼은 해마다, 시도마다 달라질 수 있으니 시험 전에 최신판을 확인하세요.</p>
     <input type="search" id="nq" value="${esc(NV.q)}" placeholder="노트에서 찾기: AAC, 회복적 대화…" aria-label="서브노트에서 찾기" enterkeyhint="search" autocomplete="off">
     <div class="chips">${DECK_KEYS.map(d => `<button class="chip" data-nd="${d}" aria-pressed="${plainDeck && d === NV.deck}">${esc(deckLabel(d))}</button>`).join("")}
       <button class="chip" data-nd="${NOTE_QS}" aria-pressed="${plainDeck && NV.deck === NOTE_QS}">예상 문항</button>

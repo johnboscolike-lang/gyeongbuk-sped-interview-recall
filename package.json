@@ -7,7 +7,8 @@
     "check": "for f in app/js/*.js; do node --check \"$f\" || exit 1; done && node --test tests/*.test.js",
     "layout": "node tests/layout.mjs",
     "get-chrome": "npx -y @puppeteer/browsers install chrome-headless-shell@131.0.6778.85 --path .cache",
-    "serve": "python3 -m http.server 8080 --directory app"
+    "serve": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs --open"
   },
   "devDependencies": {
     "jsdom": "^24.1.3",

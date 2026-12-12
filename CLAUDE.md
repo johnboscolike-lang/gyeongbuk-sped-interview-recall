@@ -10,6 +10,7 @@
 
 ## 명령
 - `npm test` 화면 흐름·콘텐츠 규칙 (jsdom). `npm run check` 문법 검사까지.
+- `npm start` 작은 서버를 켜고 브라우저를 연다(`tools/serve.mjs --open`). Windows 사용자는 `실행하기.bat`(최신화 `git pull --ff-only` → 서버 → 브라우저). `.bat`는 CRLF·UTF-8이고 한글보다 `chcp 65001`이 먼저 와야 해서 `tests/launch.test.js`가 확인한다.
 - `npm run layout` 360·412px 배치 검사(크롬 필요). 크롬이 없으면 배포된 주소의 `dev/check.html`을 브라우저로 열어 같은 검사를 본다.
 
 ## 콘텐츠 원칙

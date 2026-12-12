@@ -7,7 +7,7 @@ const path = require("path");
 const D = n => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "app", "data", n + ".json"), "utf8"));
 const cards = D("cards"), und = D("understand"), qs = D("questions"), notes = D("notes");
 const DECKS = ["frame", "policy", "six", "terms"];
-const FLAGS = ["", "해석", "예시", "2026 기준", "연습용 제안", "보도"];
+const FLAGS = ["", "해석", "예시", "2026 기준", "연습용 제안", "보도", "기출 재구성"];
 const topicKeys = new Set(notes.map(n => n.deck + "|" + n.topic));
 const blanks = q => (q.match(/\{[^{}]+\}/g) || []);
 
@@ -57,10 +57,10 @@ test("해석·기준 구분: 특수교육 연결 카드는 '해석', 2026 사업
   assert.match(vision.caution, /만들어 말하지 말 것/);
 });
 
-test("문항: 24개(구상 6 · 평가원 즉답 6 · 경북 즉답 6 · 시책 카드 6), 연결된 카드가 모두 있다", () => {
-  assert.strictEqual(qs.length, 24);
+test("문항: 59개(구상 18 · 평가원 즉답 21 · 경북 즉답 14 · 시책 카드 6), 연결된 카드가 모두 있다", () => {
+  assert.strictEqual(qs.length, 59);
   const by = g => qs.filter(q => q.group === g).length;
-  assert.deepStrictEqual(["구상형", "즉답·평가원형", "즉답·경북형", "시책 카드 문제"].map(by), [6, 6, 6, 6]);
+  assert.deepStrictEqual(["구상형", "즉답·평가원형", "즉답·경북형", "시책 카드 문제"].map(by), [18, 21, 14, 6]);
   const cid = new Set(cards.map(c => c.id)), uid = new Set(und.map(u => u.id));
   for (const q of qs) {
     assert.ok(q.prompt && q.title && q.label, q.id);
