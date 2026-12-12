@@ -64,7 +64,7 @@ const targetSec = () => iv.mode === "set" ? SET_TARGET[iv.i] : QBY[iv.ids[iv.i]]
 
 function promptCard(q, extra) {
   return `<article class="card qcard">
-    <p class="tagline"><span>${esc(q.label)} · ${q.type}</span><span class="flag">자체 제작 예상 문항</span></p>
+    <p class="tagline"><span>${esc(q.label)} · ${q.type}</span><span class="flag">${q.group === IV_EXAM ? "책 기출 · 후기 복기" : "자체 제작 예상 문항"}</span></p>
     <p class="prompt">${esc(q.prompt)}</p>
     ${q.parts.length > 1 ? `<ol class="qparts">${q.parts.map(p => `<li>${esc(p)}</li>`).join("")}</ol>` : ""}
     ${extra || ""}
@@ -285,7 +285,7 @@ function ivReview() {
   }).join("");
   $("main").innerHTML = `${head}
     ${body}
-    <p class="caution">문항과 답안 틀은 자체 제작이에요. 실제 출제나 채점 기준이 아니에요.</p>
+    <p class="caution">${iv.ids.some(id => QBY[id].group === IV_EXAM) ? "책의 기출은 응시자 후기로 복기한 문항이고, 답안 틀은 책 해설의 키워드 분석이에요. " : ""}${iv.ids.some(id => QBY[id].group !== IV_EXAM) ? "예상 문항과 답안 틀은 자체 제작이에요. " : ""}실제 출제나 채점 기준은 아니에요.</p>
     <h2>자체평가 <span class="muted small">6항목 × 3점</span></h2>
     ${rubricHTML()}
     ${isSet ? `<h2>감점 로그 3줄</h2><div class="panel set logs">

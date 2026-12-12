@@ -36,7 +36,7 @@ S = load();
 applyTheme();
 
 /* 고친 내용이 휴대폰에 바로 보이게, 파일 주소에 판 번호를 붙인다. index.html의 ?v= 값과 같이 올린다. */
-const APP_VER = "1.5.0";
+const APP_VER = "1.5.1";
 const getJSON = u => fetch(u + "?v=" + APP_VER).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 Promise.all(["cards", "understand", "questions", "notes"].map(n => getJSON("data/" + n + ".json"))).then(([cards, und, qs, notesData]) => {
   CARDS = cards.map((c, i) => Object.assign({ i }, c));

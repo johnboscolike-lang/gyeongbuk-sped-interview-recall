@@ -35,7 +35,7 @@ function noteQuestionsHTML(q) {
     if (!list.length) return "";
     return `<section class="nt" data-deck="${NOTE_QS}">
       <div class="nth"><h2>${esc(g)}</h2><button class="chip" data-qplay="${esc(g)}">▶ 자동 재생</button></div>
-      <p class="caution">자체 제작 예상 문항과 답안 틀이에요. 실제 기출이나 채점 기준이 아니에요.</p>
+      <p class="caution">${g === IV_EXAM ? "책에 실린 기출(응시자 후기로 복기)과 책 해설의 키워드 분석이에요. 채점 기준은 아니에요." : "자체 제작 예상 문항과 답안 틀이에요. 실제 기출이나 채점 기준이 아니에요."}</p>
       ${list.map(x => `<article class="nqs">
         <p class="nqh"><b>${esc(x.label)}</b><button class="lnk" data-say="${x.id}">말해 보기 ›</button></p>
         <p class="prompt sm">${esc(x.prompt)}</p>
